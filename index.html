@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{
+  --forest:#173f26; --forest2:#1f4d2b; --leaf:#2f7d4f; --moss:#7cb342; --lime:#c5e1a5;
+  --khaki:#c8b37a; --khaki2:#e8dcb5; --sand:#f6f1e3; --paper:#fffdf6;
+  --amber:#f2a93b; --fire:#e8582c; --bark:#6d4c2f; --ink:#1d2a20; --muted:#6b7a6e;
+  --ok:#2e9e5b; --bad:#d64545; --r:18px;
+  --shadow:0 10px 30px -12px rgba(23,63,38,.35);
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);font-size:16px;line-height:1.55;
+  background:#0e2a19 radial-gradient(1200px 600px at 50% -10%,#2f7d4f 0,#0e2a19 70%) fixed;
+  min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.mitr{font-family:'Mitr',sans-serif;font-weight:500;margin:0}
+button{font-family:'Mitr',sans-serif;cursor:pointer;border:0}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--sand);position:relative;overflow-x:hidden;box-shadow:0 0 60px rgba(0,0,0,.35)}
+.screen{display:none;min-height:100vh;min-height:100dvh;padding-bottom:calc(28px + var(--safe-b))}
+.screen.active{display:block;animation:fadeUp .45s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Hero banner ---------- */
+.hero{position:relative;height:300px;overflow:hidden;color:#fff;padding-top:var(--safe-t)}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:absolute;left:0;right:0;top:calc(26px + var(--safe-t));text-align:center;z-index:3;padding:0 16px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 12px;border-radius:99px;font-size:13px;font-family:'Mitr';letter-spacing:.3px}
+.hero h1{font-size:34px;line-height:1.15;margin-top:10px;text-shadow:0 3px 14px rgba(0,0,0,.35)}
+.hero h1 span{color:#ffe082}
+.hero p{margin:6px 0 0;opacity:.92;font-size:14px}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+.sway.d2{animation-duration:5s;animation-delay:-1s}.sway.d3{animation-duration:3.6s;animation-delay:-2s}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.firefly{animation:glow 3s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.1}50%{opacity:1}}
+.sunray{transform-origin:356px 44px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.leaves{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.leaves i{position:absolute;top:-30px;font-style:normal;font-size:18px;animation:fall linear infinite;opacity:.9}
+@keyframes fall{0%{transform:translate(0,-20px) rotate(0)}100%{transform:translate(60px,340px) rotate(540deg)}}
+
+/* ---------- Cards / forms ---------- */
+.wrap{padding:0 16px}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;position:relative}
+.form-card{margin-top:-46px;z-index:5}
+.form-card h2{font-size:20px;color:var(--forest2);display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);font-size:14px;margin:2px 0 14px}
+label.lb{display:block;font-family:'Mitr';font-size:14px;color:var(--forest2);margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{padding:12px 0;border-radius:14px;background:#eef3e6;color:var(--forest2);font-size:18px;border:2px solid transparent;transition:.2s}
+.seg button.on{background:var(--forest2);color:#fff;box-shadow:0 6px 16px -6px rgba(31,77,43,.7);transform:translateY(-1px)}
+input.in,select.in,textarea.in{width:100%;font-size:16px;font-family:'Sarabun';padding:13px 14px;border-radius:14px;border:2px solid #dfe6d6;background:#fff;color:var(--ink);outline:none;transition:.2s;-webkit-appearance:none;appearance:none}
+select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%231f4d2b' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--moss);box-shadow:0 0 0 4px rgba(124,179,66,.18)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border-radius:16px;font-size:18px;color:#fff;background:linear-gradient(135deg,#2f7d4f,#1f4d2b);box-shadow:0 10px 22px -10px rgba(31,77,43,.9);transition:transform .15s, filter .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{filter:grayscale(.8) opacity(.6)}
+.btn.amber{background:linear-gradient(135deg,#ffb74d,#f08c1a);box-shadow:0 10px 22px -10px rgba(240,140,26,.9)}
+.btn.ghost{background:#eef3e6;color:var(--forest2);box-shadow:none}
+.mt{margin-top:18px}.mt-s{margin-top:10px}
+.plan{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none}
+.plan::-webkit-scrollbar{display:none}
+.plan div{flex:0 0 auto;background:#eef3e6;border-radius:12px;padding:8px 10px;font-size:12.5px;text-align:center;color:var(--forest2)}
+.plan b{display:block;font-family:'Mitr';font-weight:500;font-size:18px}
+.foot{text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px}
+.foot a{color:var(--muted)}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#1f4d2b,#173f26);color:#fff;padding:calc(10px + var(--safe-t)) 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.ava{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#ffe082,#c8b37a);color:var(--forest);display:grid;place-items:center;font-family:'Mitr';font-weight:600;font-size:17px;flex:0 0 auto}
+.who{flex:1;min-width:0}
+.who b{display:block;font-family:'Mitr';font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.who small{opacity:.8;font-size:12.5px}
+.pill{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 10px;font-family:'Mitr';font-size:14px;white-space:nowrap}
+.pill.warn{background:#f2a93b;color:#3b2500}.pill.danger{background:#d64545;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.tbar{height:4px;background:rgba(255,255,255,.15);position:absolute;left:0;right:0;bottom:0}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,#c5e1a5,#ffe082);width:0;transition:width 1s linear}
+
+/* ---------- Mission map ---------- */
+.mapHead{padding:18px 16px 4px}
+.mapHead h2{font-size:22px;color:var(--forest2)}
+.prog{height:12px;border-radius:99px;background:#e2e9d8;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--moss),var(--leaf));transition:width .6s}
+.trail{position:relative;padding:10px 16px 0}
+.trail:before{content:'';position:absolute;left:44px;top:30px;bottom:40px;border-left:3px dashed #b9c9a8}
+.node{position:relative;display:flex;gap:14px;align-items:center;margin:14px 0;background:var(--paper);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);transition:.2s;border:2px solid transparent}
+.node .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;flex:0 0 auto;background:#eef3e6;position:relative;z-index:1}
+.node .t{flex:1;min-width:0}
+.node .t b{font-family:'Mitr';font-weight:500;font-size:16.5px;display:block;color:var(--forest2)}
+.node .t small{color:var(--muted);font-size:13px}
+.node .st{font-family:'Mitr';font-size:13px;text-align:right;flex:0 0 auto}
+.node.cur{border-color:var(--moss);animation:bob 2.2s ease-in-out infinite}
+.node.cur .ic{background:linear-gradient(135deg,#9ccc65,#2f7d4f);box-shadow:0 0 0 6px rgba(124,179,66,.2)}
+.node.done .ic{background:linear-gradient(135deg,#ffe082,#f2a93b)}
+.node.lock{opacity:.55;filter:grayscale(.6)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.go{background:var(--forest2);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+
+/* ---------- Mission screen ---------- */
+.mHead{padding:18px 16px 6px;display:flex;align-items:center;gap:12px}
+.mHead .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#9ccc65,#2f7d4f);flex:0 0 auto}
+.mHead h2{font-size:20px;color:var(--forest2);line-height:1.25}
+.mHead small{color:var(--muted);font-size:13px}
+.brief{margin:6px 16px 0;background:#fff7e0;border:1px dashed #e7c46a;border-radius:14px;padding:10px 12px;font-size:14px;color:#6b4f00}
+.stepper{display:flex;gap:5px;margin:14px 16px 0}
+.stepper i{flex:1;height:6px;border-radius:9px;background:#dfe6d6}
+.stepper i.on{background:var(--moss)}.stepper i.ok{background:var(--ok)}.stepper i.no{background:var(--bad)}
+.qcard{margin:14px 16px 0}
+.qno{font-family:'Mitr';font-size:13px;color:var(--leaf)}
+.q{font-family:'Mitr';font-weight:500;font-size:18.5px;line-height:1.4;margin:4px 0 14px;color:var(--ink)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #e3e9da;border-radius:16px;padding:13px 14px;margin-top:10px;font-family:'Sarabun';font-size:16px;color:var(--ink);transition:.18s}
+.opt .k{width:32px;height:32px;border-radius:10px;background:#eef3e6;display:grid;place-items:center;font-family:'Mitr';font-weight:500;color:var(--forest2);flex:0 0 auto}
+.opt:active{transform:scale(.98)}
+.opt.ok{border-color:var(--ok);background:#e9f7ee}.opt.ok .k{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--bad);background:#fdeeee;animation:shake .35s}.opt.no .k{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.opt .pt{margin-left:auto;white-space:nowrap;padding-left:6px;font-family:'Mitr';font-size:13px;color:var(--muted)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-size:15px;animation:fadeUp .3s both}
+.fb.ok{background:#e9f7ee;color:#165c33;border-left:5px solid var(--ok)}
+.fb.no{background:#fdeeee;color:#7a1f1f;border-left:5px solid var(--bad)}
+.fb.mid{background:#fff6e0;color:#6b4f00;border-left:5px solid var(--amber)}
+.fb b{font-family:'Mitr';font-weight:500}
+.scene{font-size:54px;text-align:center;line-height:1;margin:2px 0 8px}
+
+/* matching */
+.match{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;margin:14px 16px 0}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.mi{background:#fff;border:2px solid #e3e9da;border-radius:14px;padding:12px 10px;font-size:14.5px;text-align:left;font-family:'Sarabun';color:var(--ink);min-height:62px;display:flex;align-items:center;gap:8px;transition:.18s}
+.mi.f{font-family:'Mitr';font-size:15.5px;color:var(--forest2);justify-content:center;text-align:center;flex-direction:column;gap:2px}
+.mi.f em{font-style:normal;font-size:24px}
+.mi.sel{border-color:var(--amber);background:#fff6e0;transform:scale(1.03);box-shadow:0 6px 14px -6px rgba(242,169,59,.8)}
+.mi.no{border-color:var(--bad);animation:shake .35s}
+.mi.ok{color:#fff;border-color:transparent;pointer-events:none}
+.mstat{display:flex;justify-content:space-between;margin:12px 16px 0;font-family:'Mitr';font-size:14px;color:var(--forest2)}
+
+/* ordering */
+.ord{margin:14px 16px 0;display:flex;flex-direction:column;gap:10px}
+.oi{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #e3e9da;border-radius:16px;padding:12px 14px;text-align:left;font-family:'Sarabun';font-size:15.5px;color:var(--ink);transition:.18s}
+.oi .n{width:34px;height:34px;border-radius:50%;border:2px dashed #b9c9a8;display:grid;place-items:center;font-family:'Mitr';font-weight:500;flex:0 0 auto;color:transparent}
+.oi.on{border-color:var(--moss);background:#f3f9ec}
+.oi.on .n{border:0;background:var(--leaf);color:#fff}
+.oi.ok{border-color:var(--ok);background:#e9f7ee}.oi.ok .n{background:var(--ok);color:#fff}
+.oi.no{border-color:var(--bad);background:#fdeeee}.oi.no .n{background:var(--bad);color:#fff}
+.oi .ans{margin-left:auto;font-family:'Mitr';font-size:12.5px;color:var(--muted);white-space:nowrap}
+
+/* pledge */
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pl button{background:#fff;border:2px solid #e3e9da;border-radius:99px;padding:9px 14px;font-family:'Sarabun';font-size:14.5px;color:var(--ink);transition:.18s}
+.pl button.on{background:var(--forest2);border-color:var(--forest2);color:#fff}
+.pl button.on:before{content:'✓ '}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}
+.cnt{text-align:right;font-size:12.5px;color:var(--muted);margin-top:4px}
+
+.actions{margin:18px 16px 0;display:flex;gap:10px}
+.actions .btn{flex:1}
+
+/* ---------- Result ---------- */
+.cert{margin:18px 16px 0;border-radius:22px;padding:22px 18px 20px;text-align:center;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(500px 220px at 50% 0,#3f9a5f 0,#1f4d2b 60%,#173f26 100%);box-shadow:var(--shadow)}
+.cert:before{content:'';position:absolute;inset:8px;border:2px dashed rgba(255,224,130,.5);border-radius:16px;pointer-events:none}
+.medal{width:120px;height:120px;margin:4px auto 6px;position:relative}
+.medal svg{width:100%;height:100%;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35));animation:pop .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+.cert h2{font-size:22px;color:#ffe082}
+.cert .nm{font-family:'Mitr';font-size:21px;margin-top:8px}
+.cert .meta{opacity:.85;font-size:14px}
+.big{font-family:'Mitr';font-size:46px;font-weight:600;line-height:1;margin-top:10px}
+.big small{font-size:18px;opacity:.75}
+.bars{margin:16px 16px 0}
+.bar{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar span{width:116px;flex:0 0 auto;color:var(--forest2);font-family:'Mitr';font-size:13.5px}
+.bar .tr{flex:1;height:12px;border-radius:99px;background:#e2e9d8;overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--moss),var(--leaf));width:0;transition:width 1s .3s}
+.bar b{width:42px;text-align:right;font-family:'Mitr';font-weight:500}
+.saved{display:flex;align-items:center;gap:8px;justify-content:center;margin:14px 16px 0;padding:10px;border-radius:14px;background:#e9f7ee;color:#165c33;font-family:'Mitr';font-size:14px}
+.saved.err{background:#fdeeee;color:#7a1f1f}
+
+/* ---------- overlays ---------- */
+#toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,40px);background:#1d2a20;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;opacity:0;transition:.3s;z-index:100;max-width:90vw;text-align:center;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#loading{position:fixed;inset:0;background:rgba(14,42,25,.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;place-items:center;z-index:90;color:#fff;font-family:'Mitr';text-align:center}
+#loading.show{display:grid}
+.spin{width:64px;height:64px;margin:0 auto 12px;font-size:44px;animation:spin 1.6s linear infinite;display:grid;place-items:center}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:95}
+.modal{position:fixed;inset:0;background:rgba(14,42,25,.6);display:none;align-items:flex-end;justify-content:center;z-index:80}
+.modal.show{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + var(--safe-b));animation:up .3s both}
+@keyframes up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= REGISTER ================= -->
+  <section class="screen active" id="scr-reg">
+    <header class="hero">
+      <svg class="art" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d3322"/><stop offset=".5" stop-color="#256b43"/><stop offset="1" stop-color="#8bc34a"/>
+          </linearGradient>
+          <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fff8d6"/><stop offset=".6" stop-color="#ffe082"/><stop offset="1" stop-color="#ffb74d" stop-opacity="0"/>
+          </radialGradient>
+          <symbol id="pine" viewBox="-24 -60 48 76" overflow="visible">
+            <rect x="-3" y="2" width="6" height="14" fill="#4e342e"/>
+            <path d="M0-58 L14-34 H7 L19-14 H9 L23 4 H-23 L-9-14 H-19 L-7-34 H-14Z"/>
+          </symbol>
+          <symbol id="round" viewBox="-24 -50 48 66" overflow="visible">
+            <rect x="-3" y="0" width="6" height="16" fill="#4e342e"/>
+            <circle cx="0" cy="-22" r="20"/><circle cx="-12" cy="-10" r="13"/><circle cx="12" cy="-10" r="13"/>
+          </symbol>
+        </defs>
+        <rect width="400" height="300" fill="url(#sky)"/>
+        <g class="sunray" opacity=".25" fill="#fff3c4">
+          <path d="M356 44 L346 -80 L366 -80Z"/><path d="M356 44 L480 30 L480 56Z"/><path d="M356 44 L240 -20 L250 -36Z"/><path d="M356 44 L470 140 L454 152Z"/>
+        </g>
+        <circle cx="356" cy="44" r="40" fill="url(#sun)"/>
+        <path d="M0 190 L60 140 L110 172 L170 118 L230 168 L290 128 L350 168 L400 140 V300 H0Z" fill="#1b5e3a" opacity=".55"/>
+        <path d="M0 214 Q70 176 140 204 T280 196 T400 190 V300 H0Z" fill="#2e7d32"/>
+        <g fill="#1b5e20">
+          <use href="#pine" x="10" y="160" width="48" height="76" class="sway"/>
+          <use href="#pine" x="46" y="150" width="56" height="88" class="sway d2"/>
+          <use href="#round" x="96" y="176" width="44" height="60" class="sway d3" fill="#33691e"/>
+          <use href="#pine" x="250" y="152" width="54" height="86" class="sway"/>
+          <use href="#round" x="296" y="170" width="50" height="68" class="sway d2" fill="#33691e"/>
+          <use href="#pine" x="340" y="146" width="60" height="94" class="sway d3"/>
+        </g>
+        <path d="M0 246 Q100 224 200 240 T400 236 V300 H0Z" fill="#173f26"/>
+        <!-- tent + campfire -->
+        <g transform="translate(160 214)">
+          <path d="M0 34 L28 0 L56 34Z" fill="#c8b37a"/><path d="M28 0 L36 34 H20Z" fill="#8d6e3f"/>
+          <path d="M0 34 L28 0" stroke="#fff3c4" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(232 240)">
+          <path d="M-10 8 L10 2 M-10 2 L10 8" stroke="#6d4c2f" stroke-width="4" stroke-linecap="round"/>
+          <path d="M0 -14 C8 -4 6 2 0 4 C-6 2 -8 -4 0 -14Z" fill="#ff7043"><animate attributeName="d" dur="0.8s" repeatCount="indefinite" values="M0 -14 C8 -4 6 2 0 4 C-6 2 -8 -4 0 -14Z;M1 -17 C9 -5 6 2 0 4 C-6 2 -7 -6 1 -17Z;M0 -14 C8 -4 6 2 0 4 C-6 2 -8 -4 0 -14Z"/></path>
+          <path d="M0 -6 C4 -1 3 2 0 3 C-3 2 -4 -1 0 -6Z" fill="#ffe082"/>
+        </g>
+        <g fill="#fff59d">
+          <circle class="firefly" cx="80" cy="230" r="2"/><circle class="firefly" cx="130" cy="210" r="1.6" style="animation-delay:-1s"/>
+          <circle class="firefly" cx="300" cy="226" r="2" style="animation-delay:-2s"/><circle class="firefly" cx="360" cy="214" r="1.5" style="animation-delay:-.5s"/>
+          <circle class="firefly" cx="200" cy="200" r="1.4" style="animation-delay:-1.6s"/>
+        </g>
+      </svg>
+      <div class="leaves" id="leaves"></div>
+      <div class="txt">
+        <span class="chip">⚜️ วิชาลูกเสือ · ม.ต้น</span>
+        <h1>ภารกิจ<span>ผู้พิทักษ์ป่า</span></h1>
+        <p>Forest Guardian Mission · 5 ภารกิจ · 50 นาที</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="card form-card">
+        <h2>🏕️ ลงทะเบียนลูกเสือ</h2>
+        <p class="sub">กรอกข้อมูลให้ครบ แล้วออกเดินทางเข้าป่ากันเลย!</p>
+
+        <label class="lb">ระดับชั้น</label>
+        <div class="seg" id="gradeSeg"></div>
+
+        <label class="lb" for="fName">ชื่อ - นามสกุล</label>
+        <input class="in" id="fName" type="text" placeholder="เช่น ด.ช.รักษ์ป่า ใจดี" autocomplete="name" maxlength="100">
+
+        <div class="row2">
+          <div>
+            <label class="lb" for="fTroop">กอง</label>
+            <select class="in" id="fTroop"></select>
+          </div>
+          <div>
+            <label class="lb" for="fPatrol">หมู่</label>
+            <select class="in" id="fPatrol"></select>
+          </div>
+        </div>
+
+        <button class="btn mt" id="btnStart">เริ่มภารกิจ 🌲</button>
+
+        <label class="lb" style="margin-top:20px">แผนเวลา 50 นาที</label>
+        <div class="plan" id="plan"></div>
+      </div>
+      <div class="foot">โรงเรียนบางมดวิทยา · กิจกรรมลูกเสือ<br><a href="#" id="lnkAdmin">สำหรับครู (แอดมิน)</a></div>
+    </div>
+  </section>
+
+  <!-- ================= MAP ================= -->
+  <section class="screen" id="scr-map">
+    <div class="topbar" id="tb1"></div>
+    <div class="mapHead">
+      <h2>🗺️ เส้นทางผู้พิทักษ์ป่า</h2>
+      <div class="sub" id="mapSub">ทำภารกิจตามลำดับ ผ่านครบ 5 ด่านเพื่อรับเหรียญ</div>
+      <div class="prog"><i id="mapProg"></i></div>
+    </div>
+    <div class="trail" id="trail"></div>
+  </section>
+
+  <!-- ================= MISSION ================= -->
+  <section class="screen" id="scr-mission">
+    <div class="topbar" id="tb2"></div>
+    <div id="mBody"></div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="screen" id="scr-result">
+    <div id="rBody"></div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="loading"><div><div class="spin">🌳</div><div id="loadTxt">กำลังบันทึกผล...</div></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* =========================================================
+   ตั้งค่า (ปรับได้)
+   ========================================================= */
+const APP = {
+  grades: ['ม.1', 'ม.2', 'ม.3'],
+  troops: 12,        // จำนวนกอง
+  patrols: 8,        // จำนวนหมู่ต่อกอง
+  durationMin: 50,
+  storeKey: 'forest_guardian_v1'
+};
+
+/* =========================================================
+   เนื้อหากิจกรรม
+   ========================================================= */
+const MISSIONS = [
+  { id: 1, icon: '🌳', title: 'รู้จักป่า รู้รักษ์ป่า', type: 'quiz', min: 10,
+    brief: 'ตอบคำถาม 10 ข้อ ข้อละ 1 คะแนน อ่านคำอธิบายหลังตอบทุกข้อ' },
+  { id: 2, icon: '🧩', title: 'จับคู่ผืนป่าไทย', type: 'match', min: 8,
+    brief: 'แตะชื่อป่าทางซ้าย แล้วแตะลักษณะที่ตรงกันทางขวา (เริ่ม 10 คะแนน จับผิดหัก 1)' },
+  { id: 3, icon: '🦉', title: 'ผู้พิทักษ์ตัดสินใจ', type: 'scenario', min: 10,
+    brief: '5 สถานการณ์จริงในป่า เลือกสิ่งที่ลูกเสือควรทำมากที่สุด (ข้อละ 0–2 คะแนน)' },
+  { id: 4, icon: '🔥', title: 'ลำดับภารกิจกู้ป่า', type: 'order', min: 8,
+    brief: 'แตะเรียงขั้นตอนจากแรกไปหลัง 2 ชุด ถูกตำแหน่งละ 1 คะแนน (แตะซ้ำเพื่อยกเลิก)' },
+  { id: 5, icon: '🤝', title: 'คำมั่นผู้พิทักษ์ป่า', type: 'pledge', min: 9,
+    brief: 'เลือกคำมั่นอย่างน้อย 3 ข้อ และเขียนสิ่งที่ได้เรียนรู้ แล้วกดส่งผล' }
+];
+
+const QUIZ = [
+  { q: 'ป่าชนิดใดพบตามชายฝั่งทะเลที่น้ำทะเลท่วมถึง และมีต้นโกงกางเป็นพืชเด่น',
+    o: ['ป่าเต็งรัง', 'ป่าชายเลน', 'ป่าสนเขา', 'ป่าดิบเขา'], a: 1,
+    ex: 'ป่าชายเลนมีต้นโกงกางที่มีรากค้ำยัน ช่วยกันคลื่นลม ลดการกัดเซาะชายฝั่ง และเป็นแหล่งอนุบาลสัตว์น้ำ' },
+  { q: '"สามเหลี่ยมไฟ" ที่ทำให้เกิดไฟป่า ประกอบด้วยอะไรบ้าง',
+    o: ['น้ำ ลม ดิน', 'เชื้อเพลิง ความร้อน ออกซิเจน', 'ต้นไม้ แสงแดด ฝน', 'ควัน ขี้เถ้า ถ่าน'], a: 1,
+    ex: 'ไฟเกิดได้ต้องมีครบ 3 อย่าง คือ เชื้อเพลิง ความร้อน และออกซิเจน ตัดอย่างใดอย่างหนึ่งออกไฟจะดับ' },
+  { q: '"แนวกันไฟ" มีประโยชน์อย่างไร',
+    o: ['ใช้เป็นทางเดินชมธรรมชาติ', 'ตัดเชื้อเพลิงไม่ให้ไฟลุกลามข้ามไป', 'ช่วยให้ต้นไม้โตเร็ว', 'ใช้เป็นที่ตั้งแคมป์'], a: 1,
+    ex: 'แนวกันไฟคือการกำจัดใบไม้แห้ง/เชื้อเพลิงเป็นแนวยาว เมื่อไฟลามมาถึงจะไม่มีเชื้อเพลิงให้ไหม้ต่อ' },
+  { q: 'ข้อใดเป็น "สัตว์ป่าสงวน" ของประเทศไทย',
+    o: ['ลิงแสม', 'กระรอก', 'สมเสร็จ', 'นกพิราบ'], a: 2,
+    ex: 'สมเสร็จเป็นสัตว์ป่าสงวนตามกฎหมาย ห้ามล่า ห้ามครอบครอง เพราะใกล้สูญพันธุ์' },
+  { q: 'หากพบไฟป่าหรือการลักลอบตัดไม้ ควรโทรแจ้งสายด่วนกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช หมายเลขใด',
+    o: ['1669', '1362', '191', '1155'], a: 1,
+    ex: 'สายด่วน 1362 ของกรมอุทยานแห่งชาติ สัตว์ป่า และพันธุ์พืช (1669 คือเจ็บป่วยฉุกเฉิน, 191 คือตำรวจ)' },
+  { q: 'แนวพระราชดำริ "ปลูกป่า 3 อย่าง ประโยชน์ 4 อย่าง" ไม้ 3 อย่างคืออะไร',
+    o: ['ไม้ดอก ไม้ประดับ ไม้น้ำ', 'ไม้ใช้สอย ไม้กินได้ ไม้เศรษฐกิจ', 'ไม้สัก ไม้ยาง ไม้ไผ่', 'ไม้เลื้อย ไม้พุ่ม ไม้ยืนต้น'], a: 1,
+    ex: 'ไม้ใช้สอย ไม้กินได้ ไม้เศรษฐกิจ และประโยชน์ข้อที่ 4 คือช่วยอนุรักษ์ดินและต้นน้ำ' },
+  { q: '"ฝายชะลอน้ำ" ช่วยฟื้นฟูป่าได้อย่างไร',
+    o: ['ทำให้น้ำไหลเร็วขึ้น', 'กักน้ำไว้ใช้ในเมือง', 'ชะลอน้ำ เพิ่มความชุ่มชื้น ลดการพังทลายของดิน', 'ป้องกันสัตว์ป่าเข้าหมู่บ้าน'], a: 2,
+    ex: 'ฝายชะลอน้ำทำให้น้ำไหลช้าลง ดินดูดซับความชื้นได้มาก ป่ารอบ ๆ จึงเขียวขึ้นและช่วยกันไฟป่าได้' },
+  { q: 'กฎของลูกเสือข้อใดเกี่ยวข้องกับการพิทักษ์สัตว์ป่าโดยตรง',
+    o: ['ลูกเสือมีความเมตตากรุณาต่อสัตว์', 'ลูกเสือสุภาพเรียบร้อย', 'ลูกเสือมัธยัสถ์', 'ลูกเสือมีเกียรติเชื่อถือได้'], a: 0,
+    ex: 'กฎลูกเสือข้อ 6 "ลูกเสือมีความเมตตากรุณาต่อสัตว์" คือหัวใจของการเป็นผู้พิทักษ์ป่า' },
+  { q: 'ป่าไม้ช่วยลดภาวะโลกร้อนได้อย่างไร',
+    o: ['ปล่อยก๊าซมีเทน', 'ดูดซับคาร์บอนไดออกไซด์และกักเก็บคาร์บอนไว้', 'สะท้อนแสงอาทิตย์ทั้งหมด', 'ทำให้ฝนตกน้อยลง'], a: 1,
+    ex: 'ต้นไม้สังเคราะห์ด้วยแสงโดยดูด CO₂ และเก็บคาร์บอนไว้ในลำต้น ราก และดิน' },
+  { q: 'เมื่อลูกเสือไปเข้าค่ายพักแรมในป่า ข้อใดถูกต้องตามหลัก "ไม่ทิ้งร่องรอย" (Leave No Trace)',
+    o: ['ฝังขยะทุกชิ้นไว้ในดิน', 'ตัดกิ่งไม้สดมาก่อกองไฟ', 'นำขยะทุกชิ้นกลับออกมา และไม่ทิ้งสิ่งใดไว้', 'สลักชื่อหมู่ไว้บนต้นไม้เป็นที่ระลึก'], a: 2,
+    ex: 'เอาออกมาให้หมดทุกอย่างที่นำเข้าไป ไม่รบกวนธรรมชาติ "เอาไปได้แค่ภาพถ่าย ทิ้งไว้ได้แค่รอยเท้า"' }
+];
+
+const MATCH = [
+  { f: 'ป่าชายเลน', e: '🌊', d: 'ริมทะเล น้ำท่วมถึง มีต้นโกงกางรากค้ำยัน', c: '#26a69a' },
+  { f: 'ป่าเต็งรัง', e: '🍂', d: 'ผลัดใบในหน้าแล้ง ดินลูกรัง เกิดไฟป่าบ่อย', c: '#ef8f3a' },
+  { f: 'ป่าดิบชื้น', e: '🌧️', d: 'ฝนตกชุก เขียวชอุ่มตลอดปี ต้นไม้สูงหลายชั้น', c: '#43a047' },
+  { f: 'ป่าสนเขา', e: '🏔️', d: 'บนภูเขาสูง อากาศเย็น มีสนสองใบ สนสามใบ', c: '#5c6bc0' },
+  { f: 'ป่าเบญจพรรณ', e: '🎋', d: 'ป่าผลัดใบผสม มีไม้สักและไผ่หลายชนิด', c: '#8d6e63' }
+];
+
+const SCENARIOS = [
+  { e: '🐣', s: 'ระหว่างเดินป่า หมู่ของคุณพบลูกนกตกอยู่ใต้ต้นไม้ เพื่อนอยากเอากลับไปเลี้ยงที่บ้าน',
+    o: [
+      { t: 'เอากลับบ้านไปเลี้ยง เพราะสงสาร', p: 0, f: 'การนำสัตว์ป่าออกจากป่าผิดกฎหมาย และลูกนกมักไม่รอดเมื่อแยกจากแม่' },
+      { t: 'ถ่ายรูปเก็บไว้แล้วเดินต่อ', p: 1, f: 'ไม่รบกวนก็ดี แต่ยังช่วยเหลือได้มากกว่านี้' },
+      { t: 'ถ้าไม่บาดเจ็บ วางไว้ที่ร่มใกล้รังแล้วถอยออกมา ถ้าบาดเจ็บแจ้งเจ้าหน้าที่', p: 2, f: 'ยอดเยี่ยม! แม่นกมักกลับมาดูแล และเจ้าหน้าที่คือผู้ช่วยที่ถูกต้อง' }
+    ] },
+  { e: '🔥', s: 'ช่วงหน้าแล้ง ลมแรง คุณเห็นควันไฟจากการเผาหญ้าใกล้ชายป่า และไฟเริ่มลามเข้าป่า',
+    o: [
+      { t: 'วิ่งเข้าไปดับไฟคนเดียวทันที', p: 0, f: 'อันตรายมาก! ไฟป่าเปลี่ยนทิศตามลมได้รวดเร็ว ห้ามเข้าไปคนเดียว' },
+      { t: 'แจ้งผู้กำกับลูกเสือทันที และโทรแจ้ง 1362 บอกตำแหน่งให้ชัดเจน', p: 2, f: 'ถูกต้อง! แจ้งเร็ว บอกตำแหน่งชัด และให้ผู้เชี่ยวชาญจัดการอย่างปลอดภัย' },
+      { t: 'ถ่ายคลิปไว้ แล้วค่อยเล่าให้ครูฟังตอนกลับ', p: 1, f: 'หลักฐานมีประโยชน์ แต่การแจ้งช้าทำให้ไฟลุกลามจนยากจะควบคุม' }
+    ] },
+  { e: '🗑️', s: 'วันเลิกค่าย มีขยะพลาสติกและเศษอาหารเหลืออยู่มาก',
+    o: [
+      { t: 'รวมกองแล้วเผาทิ้งให้หมด', p: 0, f: 'การเผาขยะในป่าเสี่ยงเกิดไฟป่า และสร้างมลพิษ' },
+      { t: 'ขุดหลุมฝังไว้ในดิน', p: 1, f: 'สัตว์อาจขุดคุ้ย และพลาสติกไม่ย่อยสลาย ควรนำกลับออกมา' },
+      { t: 'แยกขยะใส่ถุง นำกลับออกมาทิ้งให้ถูกที่ และตรวจพื้นที่ให้สะอาด', p: 2, f: 'เยี่ยม! นี่คือหลัก "ไม่ทิ้งร่องรอย" ของลูกเสือ' }
+    ] },
+  { e: '🪤', s: 'ขณะสำรวจเส้นทาง หมู่ของคุณพบบ่วงแร้วดักสัตว์ซ่อนอยู่ข้างทาง',
+    o: [
+      { t: 'ไม่แตะต้อง จดจำ/ถ่ายภาพตำแหน่ง แล้วแจ้งผู้กำกับและเจ้าหน้าที่ป่าไม้', p: 2, f: 'ถูกต้อง! ปลอดภัยต่อตัวเอง และเจ้าหน้าที่สามารถติดตามผู้กระทำผิดได้' },
+      { t: 'ช่วยกันรื้อทิ้งเอง', p: 1, f: 'เจตนาดี แต่อาจได้รับบาดเจ็บ และทำลายหลักฐาน ควรให้เจ้าหน้าที่จัดการ' },
+      { t: 'เดินผ่านไป ไม่ใช่เรื่องของเรา', p: 0, f: 'สัตว์ป่าอาจติดบ่วงและตาย ผู้พิทักษ์ป่าต้องไม่นิ่งเฉย' }
+    ] },
+  { e: '🌸', s: 'คุณพบกล้วยไม้ป่าดอกสวยงามบนต้นไม้ อยากได้ไปปลูกที่บ้าน',
+    o: [
+      { t: 'เก็บไปแค่ต้นเดียว คงไม่เป็นไร', p: 0, f: 'ถ้าทุกคนเก็บ "แค่ต้นเดียว" กล้วยไม้ป่าก็จะหมดไป และเป็นการผิดกฎหมาย' },
+      { t: 'ถ่ายรูปเก็บความประทับใจ และปล่อยให้อยู่ในธรรมชาติ', p: 2, f: 'สุดยอด! "เอาไปได้แค่ภาพถ่าย" ให้คนรุ่นหลังได้ชมด้วย' },
+      { t: 'จำชื่อพันธุ์ไว้ แล้วไปซื้อต้นที่เพาะเลี้ยงจากร้านที่ถูกกฎหมาย', p: 1, f: 'ใช้ได้ แต่ระวังร้านที่ขายกล้วยไม้ที่ลักลอบเก็บจากป่า' }
+    ] }
+];
+
+const ORDERS = [
+  { t: '🌱 ขั้นตอนปลูกต้นไม้ให้รอด', items: [
+    'ขุดหลุมให้กว้างและลึกพอดีกับถุงกล้า',
+    'รองก้นหลุมด้วยปุ๋ยคอกหรือดินผสม',
+    'ฉีกถุงพลาสติกออก แล้ววางกล้าไม้ลงหลุม',
+    'กลบดินและกดรอบโคนต้นให้แน่น',
+    'ปักไม้หลักผูกยึด แล้วรดน้ำให้ชุ่ม'
+  ] },
+  { t: '🔥 พบไฟป่าขณะเดินป่า ลูกเสือควรทำอย่างไร', items: [
+    'ตั้งสติ สังเกตทิศทางลมและควัน',
+    'ส่งสัญญาณเตือนเพื่อนในหมู่และผู้กำกับ',
+    'เคลื่อนย้ายออกจากพื้นที่ ไปทางที่ไฟไม่ได้ลามมา',
+    'โทรแจ้ง 1362 บอกตำแหน่งไฟให้ชัดเจน',
+    'นับจำนวนสมาชิกหมู่ให้ครบ และรอคำสั่งในที่ปลอดภัย'
+  ] }
+];
+
+const PLEDGES = [
+  'ไม่ทิ้งขยะในป่าและที่สาธารณะ', 'ปลูกต้นไม้อย่างน้อยปีละ 1 ต้น', 'ไม่ล่า ไม่ซื้อ ไม่เลี้ยงสัตว์ป่า',
+  'ไม่เผาขยะและใบไม้', 'ประหยัดกระดาษ ใช้ซ้ำ รีไซเคิล', 'ชวนครอบครัวช่วยกันรักษ์ป่า',
+  'แจ้งเจ้าหน้าที่เมื่อพบการทำลายป่า', 'ร่วมกิจกรรมจิตอาสาด้านสิ่งแวดล้อม'
+];
+
+/* =========================================================
+   Utilities
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms || 25); } catch (e) {} };
+function toast(msg, ms) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 2400);
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $('#' + id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const API_URL = String(window.APP_API_URL || '').trim(); // ตั้งค่าใน config.js (ใช้ตอนวางบน GitHub Pages)
+function apiFetch(fn, args) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain = ไม่ติด CORS preflight
+    body: JSON.stringify({ fn: fn, args: args })
+  }).then(r => { if (!r.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ ' + r.status); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data; });
+}
+function callServer(fn, ...args) {
+  if (IS_GAS) return new Promise((resolve, reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args));
+  if (API_URL) return apiFetch(fn, args);
+  return new Promise(resolve => { // โหมดพรีวิว (ยังไม่ได้ตั้ง API_URL)
+    setTimeout(() => {
+      const d = args[0] || {}; const total = (d.scores || []).reduce((a, b) => a + b, 0);
+      resolve({ ok: true, id: 'DEMO' + Math.floor(Math.random() * 999), total, badge: badgeOf(total).name, time: new Date().toLocaleString('th-TH') });
+    }, 900);
+  });
+}
+function deviceName() {
+  const u = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iOS';
+  if (/Android/i.test(u)) return 'Android';
+  return 'อื่น ๆ';
+}
+function badgeOf(t) {
+  if (t >= 45) return { name: 'ทอง', title: 'ผู้พิทักษ์ป่าระดับทอง', c1: '#fff3b0', c2: '#f2b705', c3: '#b8860b' };
+  if (t >= 35) return { name: 'เงิน', title: 'ผู้พิทักษ์ป่าระดับเงิน', c1: '#ffffff', c2: '#c0c7cf', c3: '#7b8794' };
+  if (t >= 25) return { name: 'ทองแดง', title: 'ผู้พิทักษ์ป่าระดับทองแดง', c1: '#ffd9b3', c2: '#d08a4e', c3: '#8a4f22' };
+  return { name: 'ฝึกหัด', title: 'ผู้พิทักษ์ป่าฝึกหัด', c1: '#e8f5e9', c2: '#9ccc65', c3: '#33691e' };
+}
+
+/* =========================================================
+   State (บันทึกในเครื่อง กันหลุดเมื่อรีเฟรช)
+   ========================================================= */
+let S = null;
+function newState() {
+  return { profile: null, startedAt: 0, scores: [null, null, null, null, null], pledges: [], reflection: '', submitted: null, warned: false };
+}
+function save() { try { localStorage.setItem(APP.storeKey, JSON.stringify(S)); } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(APP.storeKey) || 'null'); } catch (e) { return null; } }
+function clearStore() { try { localStorage.removeItem(APP.storeKey); } catch (e) {} }
+const doneCount = () => S.scores.filter(v => v !== null).length;
+const totalScore = () => S.scores.reduce((a, b) => a + (b || 0), 0);
+
+/* =========================================================
+   Register screen
+   ========================================================= */
+let pickGrade = '';
+function initRegister() {
+  $('#gradeSeg').innerHTML = APP.grades.map(g => `<button type="button" data-g="${g}">${g}</button>`).join('');
+  $('#gradeSeg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pickGrade = b.dataset.g; buzz(15);
+    [...$('#gradeSeg').children].forEach(x => x.classList.toggle('on', x === b));
+  };
+  $('#fTroop').innerHTML = '<option value="">เลือกกอง</option>' + Array.from({ length: APP.troops }, (_, i) => `<option value="${i + 1}">กอง ${i + 1}</option>`).join('');
+  $('#fPatrol').innerHTML = '<option value="">เลือกหมู่</option>' + Array.from({ length: APP.patrols }, (_, i) => `<option value="${i + 1}">หมู่ ${i + 1}</option>`).join('');
+  $('#plan').innerHTML = `<div><b>5'</b>ฟังคำชี้แจง</div>` + MISSIONS.map(m => `<div><b>${m.min}'</b>${m.icon} ด่าน ${m.id}</div>`).join('');
+  $('#btnStart').onclick = startGame;
+  $('#lnkAdmin').onclick = async e => {
+    e.preventDefault();
+    if (!IS_GAS) { location.href = 'admin.html'; return; }
+    try { const u = await callServer('getAppUrl'); window.open(u + '?page=admin', '_top'); } catch (err) { toast('เปิดหน้าแอดมินไม่สำเร็จ'); }
+  };
+  // ใบไม้ร่วง
+  const lv = $('#leaves'); const em = ['🍃', '🍂', '🌿', '🍃'];
+  lv.innerHTML = Array.from({ length: 9 }, (_, i) => `<i style="left:${Math.random() * 95}%;animation-duration:${7 + Math.random() * 6}s;animation-delay:${-Math.random() * 10}s;font-size:${14 + Math.random() * 10}px">${em[i % 4]}</i>`).join('');
+}
+function startGame() {
+  const name = $('#fName').value.trim(), troop = $('#fTroop').value, patrol = $('#fPatrol').value;
+  if (!pickGrade) return toast('⚠️ กรุณาเลือกระดับชั้น');
+  if (name.length < 2) { $('#fName').focus(); return toast('⚠️ กรุณากรอกชื่อ-นามสกุล'); }
+  if (!troop) return toast('⚠️ กรุณาเลือกกอง');
+  if (!patrol) return toast('⚠️ กรุณาเลือกหมู่');
+  S = newState();
+  S.profile = { grade: pickGrade, name, troop, patrol };
+  S.startedAt = Date.now();
+  save(); buzz(40);
+  renderMap(); show('scr-map');
+  toast('🏕️ ยินดีต้อนรับสู่ผืนป่า ' + name.split(' ')[0] + '!');
+}
+
+/* =========================================================
+   Top bar + timer
+   ========================================================= */
+function topbarHTML() {
+  const p = S.profile;
+  const ini = (p.name.replace(/^(ด\.ช\.|ด\.ญ\.|เด็กชาย|เด็กหญิง|นาย|นางสาว)\s*/, '').trim()[0] || '⚜');
+  return `<div class="ava">${esc(ini)}</div>
+    <div class="who"><b>${esc(p.name)}</b><small>${esc(p.grade)} · กอง ${esc(p.troop)} · หมู่ ${esc(p.patrol)}</small></div>
+    <div class="pill tm">⏱ <span class="tmv">50:00</span></div>
+    <div class="pill">⭐ <span>${totalScore()}</span></div>
+    <div class="tbar"><i class="tmb"></i></div>`;
+}
+function paintTopbars() { $('#tb1').innerHTML = topbarHTML(); $('#tb2').innerHTML = topbarHTML(); tick(); }
+function tick() {
+  if (!S || !S.startedAt || S.submitted) return;
+  const total = APP.durationMin * 60, el = Math.floor((Date.now() - S.startedAt) / 1000);
+  const left = Math.max(0, total - el);
+  const txt = left > 0 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : 'หมดเวลา';
+  document.querySelectorAll('.tmv').forEach(x => x.textContent = txt);
+  document.querySelectorAll('.tm').forEach(x => { x.classList.toggle('warn', left <= 600 && left > 180); x.classList.toggle('danger', left <= 180); });
+  document.querySelectorAll('.tmb').forEach(x => x.style.width = Math.min(100, el / total * 100) + '%');
+  if (left === 0 && !S.warned) { S.warned = true; save(); toast('⏰ หมดเวลา 50 นาทีแล้ว! รีบทำให้เสร็จและกดส่งผลนะ', 4000); buzz([80, 60, 80]); }
+}
+setInterval(tick, 1000);
+
+/* =========================================================
+   Map
+   ========================================================= */
+function renderMap() {
+  paintTopbars();
+  const dc = doneCount(); const next = S.scores.findIndex(v => v === null);
+  $('#mapProg').style.width = (dc / 5 * 100) + '%';
+  $('#mapSub').textContent = dc === 5 ? 'ผ่านครบทุกด่านแล้ว!' : `ผ่านแล้ว ${dc}/5 ด่าน · ทำภารกิจตามลำดับ`;
+  $('#trail').innerHTML = MISSIONS.map((m, i) => {
+    const done = S.scores[i] !== null, cur = i === next;
+    const cls = done ? 'done' : cur ? 'cur' : 'lock';
+    const st = done ? `<span style="color:var(--ok)">✔ ${S.scores[i]}/10</span>` : cur ? '<span class="go">เริ่ม ›</span>' : '🔒';
+    return `<div class="node ${cls}" data-i="${i}">
+      <div class="ic">${m.icon}</div>
+      <div class="t"><small>ด่านที่ ${m.id} · ${m.min} นาที</small><b>${m.title}</b><small>${m.brief.split(' ').slice(0, 6).join(' ')}…</small></div>
+      <div class="st">${st}</div></div>`;
+  }).join('');
+  $('#trail').onclick = e => {
+    const n = e.target.closest('.node'); if (!n) return;
+    const i = +n.dataset.i;
+    if (S.scores[i] !== null) return toast('ด่านนี้ผ่านแล้ว ได้ ' + S.scores[i] + ' คะแนน');
+    if (i !== next) return toast('🔒 ต้องผ่านด่านก่อนหน้าก่อน');
+    openMission(i);
+  };
+}
+
+/* =========================================================
+   Mission frame
+   ========================================================= */
+function openMission(i) {
+  const m = MISSIONS[i];
+  paintTopbars();
+  $('#mBody').innerHTML = `
+    <div class="mHead"><div class="ic">${m.icon}</div><div><small>ด่านที่ ${m.id} · เวลาแนะนำ ${m.min} นาที</small><h2>${m.title}</h2></div></div>
+    <div class="brief">📜 ${m.brief}</div>
+    <div id="mZone"></div>`;
+  show('scr-mission');
+  ({ quiz: runQuiz, match: runMatch, scenario: runScenario, order: runOrder, pledge: runPledge })[m.type](i);
+}
+function finishMission(i, score) {
+  S.scores[i] = Math.max(0, Math.min(10, score)); save();
+  buzz([30, 40, 30]);
+  burst(60);
+  openSheet(`
+    <div style="text-align:center">
+      <div style="font-size:56px">${score >= 8 ? '🏅' : score >= 5 ? '🌟' : '🌱'}</div>
+      <h2 style="color:var(--forest2);margin-top:6px">ผ่านด่าน "${MISSIONS[i].title}"</h2>
+      <div class="big" style="color:var(--forest2)">${S.scores[i]}<small>/10</small></div>
+      <p class="sub" style="margin-top:8px">${score >= 8 ? 'ยอดเยี่ยมมาก ผู้พิทักษ์ตัวจริง!' : score >= 5 ? 'ทำได้ดี ลุยด่านต่อไปกันเลย!' : 'ไม่เป็นไร ด่านต่อไปสู้ใหม่!'}</p>
+      <button class="btn mt" id="sheetGo">${i < 4 ? 'ไปด่านต่อไป ›' : 'ดูผลรวม'}</button>
+    </div>`);
+  $('#sheetGo').onclick = () => { closeSheet(); renderMap(); show('scr-map'); };
+}
+function openSheet(html) { $('#sheet').innerHTML = html; $('#modal').classList.add('show'); }
+function closeSheet() { $('#modal').classList.remove('show'); }
+
+/* ---------- Mission 1: Quiz ---------- */
+function runQuiz(mi) {
+  const qs = shuffle(QUIZ); let idx = 0, score = 0; const res = [];
+  const Z = $('#mZone');
+  function draw() {
+    const q = qs[idx];
+    Z.innerHTML = `
+      <div class="stepper">${qs.map((_, k) => `<i class="${k < idx ? (res[k] ? 'ok' : 'no') : k === idx ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="card qcard">
+        <div class="qno">คำถามข้อ ${idx + 1} / ${qs.length}</div>
+        <div class="q">${q.q}</div>
+        <div id="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${'กขคง'[k]}</span><span>${o}</span></button>`).join('')}</div>
+        <div id="fbx"></div>
+      </div>
+      <div class="actions"><button class="btn" id="nx" style="display:none">${idx < qs.length - 1 ? 'ข้อต่อไป ›' : 'จบภารกิจ ✔'}</button></div>`;
+    $('#opts').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || $('#opts').dataset.lock) return;
+      $('#opts').dataset.lock = 1;
+      const k = +b.dataset.k, ok = k === q.a; res[idx] = ok; if (ok) score++;
+      [...$('#opts').children].forEach((x, j) => { x.classList.add(j === q.a ? 'ok' : j === k ? 'no' : 'dim'); });
+      $('#fbx').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? '✅ ถูกต้อง! +1' : '❌ ยังไม่ถูก'}</b><br>${q.ex}</div>`;
+      buzz(ok ? 20 : [40, 30, 40]);
+      $('#nx').style.display = 'flex';
+      $('#nx').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    $('#nx').onclick = () => { idx++; if (idx < qs.length) { draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else finishMission(mi, score); };
+  }
+  draw();
+}
+
+/* ---------- Mission 2: Matching ---------- */
+function runMatch(mi) {
+  const L = shuffle(MATCH), R = shuffle(MATCH);
+  let selL = null, selR = null, mistakes = 0, matched = 0;
+  const Z = $('#mZone');
+  Z.innerHTML = `
+    <div class="mstat"><span>จับคู่แล้ว <b id="mc">0</b>/5</span><span>คะแนน <b id="ms">10</b></span></div>
+    <div class="match">
+      <div class="col" id="cL">${L.map(x => `<button class="mi f" data-f="${x.f}"><em>${x.e}</em>${x.f}</button>`).join('')}</div>
+      <div class="col" id="cR">${R.map(x => `<button class="mi" data-f="${x.f}">${x.d}</button>`).join('')}</div>
+    </div>
+    <div class="actions"><button class="btn" id="mdone" style="display:none">จบภารกิจ ✔</button></div>`;
+  function check() {
+    if (!selL || !selR) return;
+    const a = selL, b = selR; selL = selR = null;
+    if (a.dataset.f === b.dataset.f) {
+      const c = MATCH.find(x => x.f === a.dataset.f).c;
+      [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.style.background = c; });
+      matched++; buzz(20); $('#mc').textContent = matched;
+      if (matched === 5) { $('#mdone').style.display = 'flex'; burst(40); }
+    } else {
+      mistakes++; buzz([40, 30, 40]);
+      [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('no'); setTimeout(() => x.classList.remove('no'), 400); });
+      $('#ms').textContent = Math.max(0, 10 - mistakes);
+      toast('ยังไม่ใช่คู่กัน ลองอีกครั้ง');
+    }
+  }
+  $('#cL').onclick = e => { const b = e.target.closest('.mi'); if (!b || b.classList.contains('ok')) return; if (selL) selL.classList.remove('sel'); selL = b; b.classList.add('sel'); buzz(10); check(); };
+  $('#cR').onclick = e => { const b = e.target.closest('.mi'); if (!b || b.classList.contains('ok')) return; if (selR) selR.classList.remove('sel'); selR = b; b.classList.add('sel'); buzz(10); check(); };
+  $('#mdone').onclick = () => finishMission(mi, Math.max(0, 10 - mistakes));
+}
+
+/* ---------- Mission 3: Scenarios ---------- */
+function runScenario(mi) {
+  let idx = 0, score = 0; const res = [];
+  const Z = $('#mZone');
+  function draw() {
+    const sc = SCENARIOS[idx]; const opts = shuffle(sc.o.map((o, k) => ({ ...o, k })));
+    Z.innerHTML = `
+      <div class="stepper">${SCENARIOS.map((_, k) => `<i class="${k < idx ? (res[k] === 2 ? 'ok' : res[k] === 1 ? 'on' : 'no') : k === idx ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="card qcard">
+        <div class="scene">${sc.e}</div>
+        <div class="qno">สถานการณ์ที่ ${idx + 1} / ${SCENARIOS.length}</div>
+        <div class="q">${sc.s}</div>
+        <div id="opts">${opts.map((o, j) => `<button class="opt" data-p="${o.p}" data-j="${j}"><span class="k">${'กขค'[j]}</span><span>${o.t}</span></button>`).join('')}</div>
+        <div id="fbx"></div>
+      </div>
+      <div class="actions"><button class="btn" id="nx" style="display:none">${idx < SCENARIOS.length - 1 ? 'สถานการณ์ต่อไป ›' : 'จบภารกิจ ✔'}</button></div>`;
+    $('#opts').onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || $('#opts').dataset.lock) return;
+      $('#opts').dataset.lock = 1;
+      const p = +b.dataset.p, o = opts[+b.dataset.j]; res[idx] = p; score += p;
+      [...$('#opts').children].forEach(x => {
+        const xp = +x.dataset.p;
+        x.classList.add(xp === 2 ? 'ok' : x === b ? 'no' : 'dim');
+        x.insertAdjacentHTML('beforeend', `<span class="pt">${xp} คะแนน</span>`);
+      });
+      $('#fbx').innerHTML = `<div class="fb ${p === 2 ? 'ok' : p === 1 ? 'mid' : 'no'}"><b>${p === 2 ? '🦉 ผู้พิทักษ์ตัวจริง! +2' : p === 1 ? '🤔 พอใช้ +1' : '⚠️ ยังไม่เหมาะสม +0'}</b><br>${o.f}</div>`;
+      buzz(p === 2 ? 20 : [40, 30, 40]);
+      $('#nx').style.display = 'flex';
+      $('#nx').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    $('#nx').onclick = () => { idx++; if (idx < SCENARIOS.length) { draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else finishMission(mi, score); };
+  }
+  draw();
+}
+
+/* ---------- Mission 4: Ordering ---------- */
+function runOrder(mi) {
+  let set = 0, score = 0;
+  const Z = $('#mZone');
+  function draw() {
+    const O = ORDERS[set]; const items = shuffle(O.items.map((t, k) => ({ t, k })));
+    let picked = []; let checked = false;
+    Z.innerHTML = `
+      <div class="card qcard">
+        <div class="qno">ชุดที่ ${set + 1} / ${ORDERS.length}</div>
+        <div class="q">${O.t}</div>
+        <div class="sub" style="margin:-6px 0 0">แตะเรียงจากขั้นตอนแรก → สุดท้าย</div>
+      </div>
+      <div class="ord" id="ord">${items.map((x, j) => `<button class="oi" data-j="${j}"><span class="n"></span><span>${x.t}</span></button>`).join('')}</div>
+      <div id="fbx" style="margin:0 16px"></div>
+      <div class="actions"><button class="btn ghost" id="oclr">ล้าง</button><button class="btn" id="ochk" disabled>ตรวจคำตอบ</button></div>`;
+    const btns = [...$('#ord').children];
+    function paint() {
+      btns.forEach((b, j) => { const p = picked.indexOf(j); b.classList.toggle('on', p > -1); b.querySelector('.n').textContent = p > -1 ? p + 1 : ''; });
+      $('#ochk').disabled = picked.length !== items.length;
+    }
+    $('#ord').onclick = e => {
+      if (checked) return; const b = e.target.closest('.oi'); if (!b) return;
+      const j = +b.dataset.j, p = picked.indexOf(j);
+      if (p > -1) picked = picked.slice(0, p); else picked.push(j);
+      buzz(10); paint();
+    };
+    $('#oclr').onclick = () => { if (!checked) { picked = []; paint(); } };
+    $('#ochk').onclick = () => {
+      if (!checked) {
+        checked = true; let pts = 0;
+        picked.forEach((j, pos) => {
+          const b = btns[j], ok = items[j].k === pos; if (ok) pts++;
+          b.classList.remove('on'); b.classList.add(ok ? 'ok' : 'no');
+          if (!ok) b.insertAdjacentHTML('beforeend', `<span class="ans">ที่ถูก: ${items[j].k + 1}</span>`);
+        });
+        score += pts; buzz(pts === 5 ? 30 : [40, 30, 40]);
+        $('#fbx').innerHTML = `<div class="fb ${pts === 5 ? 'ok' : pts >= 3 ? 'mid' : 'no'}"><b>${pts === 5 ? '🎉 เรียงถูกทั้งหมด!' : 'ได้ ' + pts + '/5 ตำแหน่ง'}</b><br>ลำดับที่ถูก: ${O.items.map((t, k) => (k + 1) + ') ' + t).join(' → ')}</div>`;
+        $('#oclr').style.display = 'none';
+        $('#ochk').textContent = set < ORDERS.length - 1 ? 'ชุดต่อไป ›' : 'จบภารกิจ ✔';
+        $('#ochk').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        set++; if (set < ORDERS.length) { draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else finishMission(mi, score);
+      }
+    };
+  }
+  draw();
+}
+
+/* ---------- Mission 5: Pledge + submit ---------- */
+function runPledge(mi) {
+  const Z = $('#mZone');
+  const sel = new Set(S.pledges || []);
+  Z.innerHTML = `
+    <div class="card qcard">
+      <div class="q" style="margin-bottom:4px">✋ ฉันในฐานะลูกเสือ ขอให้คำมั่นว่าจะ…</div>
+      <div class="sub" style="margin:0">เลือกอย่างน้อย 3 ข้อ</div>
+      <div class="pl" id="pl">${PLEDGES.map((p, k) => `<button data-k="${k}" class="${sel.has(p) ? 'on' : ''}">${p}</button>`).join('')}</div>
+    </div>
+    <div class="card qcard">
+      <label class="lb" for="refl" style="margin-top:0">📝 วันนี้ฉันได้เรียนรู้อะไร และหมู่ของฉันจะทำอะไรเพื่อพิทักษ์ป่า</label>
+      <textarea class="in" id="refl" maxlength="600" placeholder="เช่น ได้รู้ว่าไฟป่าเกิดจากสามเหลี่ยมไฟ หมู่ของเราจะช่วยกันเก็บขยะรอบโรงเรียนทุกสัปดาห์...">${esc(S.reflection || '')}</textarea>
+      <div class="cnt"><span id="rc">0</span> ตัวอักษร (อย่างน้อย 30 ได้คะแนนเต็ม)</div>
+    </div>
+    <div class="actions"><button class="btn amber" id="send">ส่งภารกิจ & บันทึกผล 🚀</button></div>`;
+  const refl = $('#refl');
+  const upd = () => { $('#rc').textContent = refl.value.trim().length; S.reflection = refl.value; save(); };
+  refl.oninput = upd; upd();
+  $('#pl').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const p = PLEDGES[+b.dataset.k];
+    sel.has(p) ? sel.delete(p) : sel.add(p); b.classList.toggle('on'); buzz(10);
+    S.pledges = [...sel]; save();
+  };
+  $('#send').onclick = () => {
+    const len = refl.value.trim().length;
+    if (sel.size < 3) return toast('⚠️ เลือกคำมั่นอย่างน้อย 3 ข้อ');
+    if (len < 10) { refl.focus(); return toast('⚠️ เขียนสิ่งที่ได้เรียนรู้อย่างน้อย 10 ตัวอักษร'); }
+    const score = 4 + (len >= 30 ? 6 : 3);
+    S.scores[mi] = score; save();
+    submitAll();
+  };
+}
+
+/* =========================================================
+   Submit + Result
+   ========================================================= */
+async function submitAll() {
+  const p = S.profile;
+  const payload = {
+    grade: p.grade, name: p.name, troop: p.troop, patrol: p.patrol,
+    scores: S.scores.map(v => v || 0),
+    minutes: Math.round((Date.now() - S.startedAt) / 6000) / 10,
+    reflection: S.reflection.trim(), pledges: S.pledges, device: deviceName()
+  };
+  $('#loadTxt').textContent = 'กำลังบันทึกผลลงระบบ...';
+  $('#loading').classList.add('show');
+  try {
+    const r = await callServer('submitResult', payload);
+    S.submitted = { id: r.id, time: r.time, minutes: payload.minutes }; save();
+    $('#loading').classList.remove('show');
+    renderResult(true);
+  } catch (err) {
+    $('#loading').classList.remove('show');
+    renderResult(false, (err && err.message) || 'เชื่อมต่อไม่สำเร็จ');
+  }
+}
+function medalSVG(b) {
+  return `<svg viewBox="0 0 120 120">
+    <path d="M38 4 L54 40 L44 46 L24 8Z" fill="#2f7d4f"/><path d="M82 4 L66 40 L76 46 L96 8Z" fill="#c8b37a"/>
+    <defs><radialGradient id="mg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${b.c1}"/><stop offset=".6" stop-color="${b.c2}"/><stop offset="1" stop-color="${b.c3}"/></radialGradient></defs>
+    <circle cx="60" cy="74" r="40" fill="url(#mg)" stroke="${b.c3}" stroke-width="3"/>
+    <circle cx="60" cy="74" r="31" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="4 4"/>
+    <g transform="translate(60 76)" fill="#1f4d2b">
+      <path d="M0 -24 L11 -6 H5 L14 8 H-14 L-5 -6 H-11Z"/><rect x="-3" y="8" width="6" height="9" fill="#5d4037"/>
+    </g></svg>`;
+}
+function renderResult(ok, errMsg) {
+  const p = S.profile, t = totalScore(), b = badgeOf(t);
+  const names = ['รู้จักป่า', 'จับคู่ผืนป่า', 'ตัดสินใจ', 'ลำดับภารกิจ', 'คำมั่น'];
+  const today = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+  $('#rBody').innerHTML = `
+    <div class="cert">
+      <span class="chip">⚜️ เกียรติบัตรภารกิจ</span>
+      <div class="medal">${medalSVG(b)}</div>
+      <h2>${b.title}</h2>
+      <div class="nm">${esc(p.name)}</div>
+      <div class="meta">${esc(p.grade)} · กอง ${esc(p.troop)} · หมู่ ${esc(p.patrol)}</div>
+      <div class="big">${t}<small> / 50</small></div>
+      <div class="meta" style="margin-top:8px">${today}${S.submitted ? ' · ใช้เวลา ' + S.submitted.minutes + ' นาที' : ''}</div>
+    </div>
+    ${ok ? `<div class="saved">✅ บันทึกผลเรียบร้อย · รหัส ${esc(S.submitted.id)}</div>`
+         : `<div class="saved err">⚠️ บันทึกไม่สำเร็จ: ${esc(errMsg)}</div>`}
+    <div class="card bars">
+      <h3 style="font-size:16px;color:var(--forest2);margin-bottom:6px">📊 คะแนนแต่ละด่าน</h3>
+      ${S.scores.map((v, i) => `<div class="bar"><span>${MISSIONS[i].icon} ${names[i]}</span><div class="tr"><i data-w="${(v || 0) * 10}"></i></div><b>${v || 0}</b></div>`).join('')}
+    </div>
+    <div class="actions" style="flex-direction:column">
+      ${ok ? `<div class="sub" style="text-align:center;margin:0">📸 แคปหน้าจอนี้ส่งครูเป็นหลักฐานได้เลย</div>
+              <button class="btn ghost" id="again">เริ่มใหม่ (สำหรับคนถัดไป)</button>`
+           : `<button class="btn amber" id="retry">ลองส่งอีกครั้ง 🔄</button>`}
+    </div>`;
+  show('scr-result');
+  setTimeout(() => document.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'), 50);
+  if (ok) { burst(160); buzz([60, 40, 60, 40, 120]); }
+  const again = $('#again'), retry = $('#retry');
+  if (again) again.onclick = () => {
+    openSheet(`<div style="text-align:center"><div style="font-size:44px">🔁</div>
+      <h3 style="color:var(--forest2);margin:6px 0">เริ่มภารกิจใหม่?</h3><p class="sub">ผลของคุณถูกบันทึกแล้ว เครื่องนี้จะพร้อมให้คนถัดไปลงทะเบียน</p>
+      <div class="actions" style="margin:12px 0 0"><button class="btn ghost" id="cn">ยกเลิก</button><button class="btn" id="cy">เริ่มใหม่</button></div></div>`);
+    $('#cn').onclick = closeSheet;
+    $('#cy').onclick = () => { clearStore(); S = null; closeSheet(); $('#fName').value = ''; show('scr-reg'); };
+  };
+  if (retry) retry.onclick = submitAll;
+}
+
+/* =========================================================
+   Confetti
+   ========================================================= */
+const cv = $('#confetti'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function sizeCv() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', sizeCv); sizeCv();
+function burst(n) {
+  const cols = ['#7cb342', '#ffe082', '#f2a93b', '#2f7d4f', '#c8b37a', '#ef8f3a'];
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2, y: innerHeight * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 3, r: Math.random() * 6 + 4, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - .5) * .4, l: 120 + Math.random() * 60, leaf: Math.random() < .4 });
+  if (!raf) loop();
+}
+function loop() {
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => p.l-- > 0);
+  parts.forEach(p => {
+    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.globalAlpha = Math.min(1, p.l / 40); cx.fillStyle = p.c;
+    if (p.leaf) { cx.beginPath(); cx.ellipse(0, 0, p.r, p.r / 2.2, 0, 0, Math.PI * 2); cx.fill(); } else cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+    cx.restore();
+  });
+  raf = parts.length ? requestAnimationFrame(loop) : 0;
+  if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* =========================================================
+   Boot
+   ========================================================= */
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && !$('#sheetGo')) closeSheet(); });
+initRegister();
+(function resume() {
+  const old = load();
+  if (!old || !old.profile) return;
+  S = old;
+  if (S.submitted) { renderResult(true); return; }
+  openSheet(`<div style="text-align:center"><div style="font-size:44px">🏕️</div>
+    <h3 style="color:var(--forest2);margin:6px 0">ทำภารกิจต่อจากเดิม?</h3>
+    <p class="sub">${esc(S.profile.name)} · ${esc(S.profile.grade)} กอง ${esc(S.profile.troop)} หมู่ ${esc(S.profile.patrol)}<br>ผ่านแล้ว ${doneCount()}/5 ด่าน</p>
+    <div class="actions" style="margin:12px 0 0"><button class="btn ghost" id="rn">เริ่มใหม่</button><button class="btn" id="ry">ทำต่อ ›</button></div></div>`);
+  $('#ry').onclick = () => { closeSheet(); renderMap(); show('scr-map'); };
+  $('#rn').onclick = () => { closeSheet(); clearStore(); S = null; };
+})();
+</script>
+</body>
+</html>

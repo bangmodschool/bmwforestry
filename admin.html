@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --forest:#173f26;--forest2:#1f4d2b;--leaf:#2f7d4f;--moss:#7cb342;--khaki:#c8b37a;--sand:#f4f1e6;--paper:#fff;
+  --amber:#f2a93b;--ink:#1d2a20;--muted:#6b7a6e;--ok:#2e9e5b;--bad:#d64545;--line:#e6ebdf;--r:18px;
+  --shadow:0 8px 24px -12px rgba(23,63,38,.3);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Sarabun',system-ui,sans-serif;color:var(--ink);background:var(--sand);font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,.mitr{font-family:'Mitr',sans-serif;font-weight:500;margin:0}
+button{font-family:'Mitr',sans-serif;cursor:pointer;border:0}
+.hidden{display:none!important}
+
+/* banner */
+.banner{position:relative;color:#fff;overflow:hidden;background:linear-gradient(160deg,#0d3322,#256b43 60%,#5a9f3e);padding:calc(16px + var(--safe-t)) 16px 64px}
+.banner svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:90px}
+.banner .bin{position:relative;z-index:2;max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:26px;flex:0 0 auto}
+.banner h1{font-size:18px;line-height:1.25}
+.banner small{opacity:.85;font-size:13px}
+.banner .sp{flex:1}
+.ib{background:rgba(255,255,255,.16);color:#fff;border-radius:12px;padding:9px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.ib:active{transform:scale(.96)}
+
+.main{max-width:980px;margin:-48px auto 0;padding:0 14px calc(30px + var(--safe-b));position:relative;z-index:3}
+.card{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+.mt{margin-top:14px}
+
+/* login */
+.login{max-width:400px;margin:-40px auto 0;padding:0 16px;position:relative;z-index:3}
+.login .card{padding:24px 20px;text-align:center}
+.in{width:100%;font-size:16px;font-family:'Sarabun';padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;outline:none;-webkit-appearance:none;appearance:none;color:var(--ink)}
+.in:focus{border-color:var(--moss);box-shadow:0 0 0 4px rgba(124,179,66,.18)}
+select.in{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%231f4d2b' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:34px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:14px;font-size:16.5px;color:#fff;background:linear-gradient(135deg,#2f7d4f,#1f4d2b);box-shadow:0 10px 20px -10px rgba(31,77,43,.9)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;box-shadow:none}
+.btn.ghost{background:#eef3e6;color:var(--forest2);box-shadow:none}
+.btn.danger{background:#fdeeee;color:var(--bad);box-shadow:none}
+.btn:active{transform:scale(.97)}
+
+/* link box */
+.linkbox{display:flex;gap:8px;align-items:center}
+.linkbox code{flex:1;min-width:0;background:#f3f6ee;border-radius:12px;padding:10px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--forest2)}
+
+/* filters */
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filters .full{grid-column:1/-1}
+.flab{font-family:'Mitr';font-size:12.5px;color:var(--muted);margin-bottom:4px;display:block}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:56px;padding:10px 6px;border-radius:12px;background:#eef3e6;color:var(--forest2);font-size:14.5px}
+.seg button.on{background:var(--forest2);color:#fff}
+@media(min-width:760px){.filters{grid-template-columns:1.1fr 1.4fr 1fr 1.4fr}.filters .full{grid-column:auto}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;position:relative;overflow:hidden}
+.stat .e{position:absolute;right:-6px;bottom:-10px;font-size:54px;opacity:.13}
+.stat small{color:var(--muted);font-family:'Mitr';font-size:12.5px}
+.stat b{display:block;font-family:'Mitr';font-weight:600;font-size:28px;color:var(--forest2);line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+
+/* tabs */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:16px;padding:4px;background:#e7ecdf;border-radius:16px;scrollbar-width:none;position:sticky;top:calc(6px + var(--safe-t));z-index:10}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;padding:10px 14px;border-radius:12px;background:transparent;color:var(--forest2);font-size:14.5px;white-space:nowrap}
+.tabs button.on{background:#fff;box-shadow:0 4px 10px -4px rgba(0,0,0,.18)}
+.pane{margin-top:14px;animation:fade .3s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.grid2{display:grid;gap:14px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.card h3{font-size:16px;color:var(--forest2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.chartbox{position:relative;height:230px}
+
+/* tables */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:440px}
+th{font-family:'Mitr';font-weight:500;font-size:13px;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.click{cursor:pointer}tr.click:active{background:#f3f6ee}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.meter{display:inline-block;width:70px;height:8px;border-radius:9px;background:#e2e9d8;vertical-align:middle;overflow:hidden;margin-right:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--moss),var(--leaf))}
+
+/* grade cards */
+.gcards{display:grid;gap:12px}
+@media(min-width:760px){.gcards{grid-template-columns:repeat(3,1fr)}}
+.gcard{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;border-top:6px solid var(--leaf)}
+.gcard .top{display:flex;justify-content:space-between;align-items:baseline}
+.gcard .top b{font-family:'Mitr';font-size:26px;color:var(--forest2)}
+.mrow{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:7px}
+.mrow span{width:92px;color:var(--muted)}
+.mrow .meter{flex:1;width:auto}
+.mrow b{width:32px;text-align:right;font-family:'Mitr';font-weight:500}
+
+/* troop accordion */
+.troop{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
+.troop .h{display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
+.troop .h .badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#9ccc65,#2f7d4f);color:#fff;display:grid;place-items:center;font-family:'Mitr';font-size:13px;line-height:1.1;text-align:center;flex:0 0 auto}
+.troop .h .t{flex:1;min-width:0}
+.troop .h .t b{font-family:'Mitr';font-weight:500}
+.troop .h .t small{display:block;color:var(--muted);font-size:13px}
+.troop .h .avg{font-family:'Mitr';font-size:20px;color:var(--forest2);text-align:right}
+.troop .h .avg small{display:block;font-size:11px;color:var(--muted)}
+.troop .b{display:none;padding:0 14px 12px}
+.troop.open .b{display:block}
+.troop .ch{transition:.2s;color:var(--muted)}.troop.open .ch{transform:rotate(90deg)}
+
+/* list */
+.search{display:flex;gap:8px;align-items:center}
+.li{display:flex;gap:12px;align-items:center;background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;margin-top:10px;cursor:pointer}
+.li:active{transform:scale(.99)}
+.li .md{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+.li .t{flex:1;min-width:0}
+.li .t b{font-family:'Mitr';font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t small{color:var(--muted);font-size:12.5px}
+.li .sc{font-family:'Mitr';font-weight:600;font-size:22px;color:var(--forest2);text-align:right}
+.li .sc small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-family:'Mitr'}
+.b-ทอง{background:#fff3c4;color:#8a6500}.b-เงิน{background:#eceff3;color:#4b5563}.b-ทองแดง{background:#fde3cf;color:#8a4f22}.b-ฝึกหัด{background:#e8f5e9;color:#2e7d32}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.empty div{font-size:46px}
+.more{margin-top:12px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(14,42,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:60}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + var(--safe-b));animation:up .28s both}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:22px}}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14.5px;margin-top:10px}
+.kv span{color:var(--muted)}
+.quote{background:#f6f8f2;border-left:4px solid var(--moss);border-radius:10px;padding:10px 12px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translate(-50%,40px);background:#1d2a20;color:#fff;padding:11px 18px;border-radius:14px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#loading{position:fixed;inset:0;background:rgba(244,241,230,.75);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;place-items:center;z-index:70;font-family:'Mitr';color:var(--forest2)}
+#loading.show{display:grid}
+.spin{font-size:42px;animation:spin 1.4s linear infinite;text-align:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.upd{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="bin">
+    <div class="logo">🌲</div>
+    <div><h1>ระบบครู · ภารกิจผู้พิทักษ์ป่า</h1><small>ติดตามผลกิจกรรมลูกเสือ ม.ต้น</small></div>
+    <div class="sp"></div>
+    <button class="ib hidden" id="bRefresh" title="รีเฟรช">🔄</button>
+    <button class="ib hidden" id="bLogout" title="ออกจากระบบ">⎋</button>
+  </div>
+  <svg viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 L30 30 L50 48 L80 14 L110 50 L140 26 L170 52 L200 20 L230 50 L260 28 L290 54 L320 18 L350 48 L380 30 L400 44 V90 H0Z" fill="#173f26" opacity=".35"/>
+    <path d="M0 72 Q100 50 200 68 T400 62 V90 H0Z" fill="#f4f1e6"/>
+  </svg>
+</header>
+
+<!-- LOGIN -->
+<section id="vLogin" class="login">
+  <div class="card">
+    <div style="font-size:52px">⚜️</div>
+    <h2 style="color:var(--forest2);margin-top:4px">เข้าสู่ระบบผู้กำกับลูกเสือ</h2>
+    <p style="color:var(--muted);font-size:14px;margin:4px 0 16px">กรอกรหัสผ่านแอดมินเพื่อดูผลกิจกรรม</p>
+    <input class="in" id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+    <button class="btn mt" id="bLogin">เข้าสู่ระบบ</button>
+    <p id="loginErr" style="color:var(--bad);font-size:14px;min-height:20px;margin:10px 0 0"></p>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<main id="vDash" class="main hidden">
+  <div class="card">
+    <span class="flab">🔗 ลิงก์สำหรับส่งให้นักเรียน</span>
+    <div class="linkbox"><code id="stuLink">-</code><button class="btn sm" id="bCopy">คัดลอก</button></div>
+  </div>
+
+  <div class="card mt">
+    <div class="filters">
+      <div class="full"><span class="flab">📅 วันที่</span><select class="in" id="fDate"></select></div>
+      <div class="full"><span class="flab">🎓 ระดับชั้น</span><div class="seg" id="fGrade"></div></div>
+      <div><span class="flab">⛺ กอง</span><select class="in" id="fTroop"></select></div>
+      <div><span class="flab">🔎 ค้นหาชื่อ</span><input class="in" id="fSearch" type="search" placeholder="พิมพ์ชื่อ..."></div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="ov" class="on">📊 ภาพรวม</button>
+    <button data-t="day">📅 รายวัน</button>
+    <button data-t="grade">🎓 รายระดับชั้น</button>
+    <button data-t="troop">⛺ รายกอง</button>
+    <button data-t="list">👤 รายชื่อ</button>
+  </div>
+
+  <div id="p-ov" class="pane">
+    <div class="grid2">
+      <div class="card"><h3>📅 จำนวนผู้ทำรายวัน</h3><div class="chartbox"><canvas id="cDay"></canvas></div></div>
+      <div class="card"><h3>🎯 คะแนนเฉลี่ยแต่ละภารกิจ (เต็ม 10)</h3><div class="chartbox"><canvas id="cMission"></canvas></div></div>
+      <div class="card"><h3>🏅 สัดส่วนระดับเหรียญ</h3><div class="chartbox"><canvas id="cBadge"></canvas></div></div>
+      <div class="card"><h3>🎓 เปรียบเทียบระดับชั้น</h3><div class="chartbox"><canvas id="cGrade"></canvas></div></div>
+    </div>
+  </div>
+  <div id="p-day" class="pane hidden"><div class="card"><h3>📅 สรุปรายวัน <small style="color:var(--muted);font-weight:400;font-size:12.5px">(แตะแถวเพื่อดูรายชื่อ)</small></h3><div class="tw" id="tDay"></div></div></div>
+  <div id="p-grade" class="pane hidden"><div class="gcards" id="gCards"></div></div>
+  <div id="p-troop" class="pane hidden"><div id="troops"></div></div>
+  <div id="p-list" class="pane hidden">
+    <div class="search"><span class="flab" style="flex:1;margin:0" id="listInfo"></span><button class="btn sm ghost" id="bCsv">⬇️ CSV</button><button class="btn sm ghost" id="bSheet">📗 Sheet</button></div>
+    <div id="list"></div>
+  </div>
+
+  <div class="upd" id="upd"></div>
+</main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<div id="loading"><div><div class="spin">🌳</div><div>กำลังโหลดข้อมูล...</div></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GRADES = ['ม.1', 'ม.2', 'ม.3'];
+const MNAMES = ['รู้จักป่า', 'จับคู่ผืนป่า', 'ตัดสินใจ', 'ลำดับภารกิจ', 'คำมั่น'];
+const BADGES = ['ทอง', 'เงิน', 'ทองแดง', 'ฝึกหัด'];
+const BICON = { 'ทอง': '🥇', 'เงิน': '🥈', 'ทองแดง': '🥉', 'ฝึกหัด': '🌱' };
+const BBG = { 'ทอง': '#fff3c4', 'เงิน': '#eceff3', 'ทองแดง': '#fde3cf', 'ฝึกหัด': '#e8f5e9' };
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const API_URL = String(window.APP_API_URL || '').trim(); // ตั้งค่าใน config.js (ใช้ตอนวางบน GitHub Pages)
+
+let TOKEN = null, DATA = null, F = { date: '', grade: '', troop: '', q: '' }, TAB = 'ov', charts = {}, listLimit = 60;
+try { TOKEN = sessionStorage.getItem('fg_admin'); } catch (e) {}
+
+function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms || 2200); }
+function loading(on) { $('#loading').classList.toggle('show', !!on); }
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const thDate = d => { const p = d.split('-'); if (p.length < 3) return d; const m = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']; return `${+p[2]} ${m[+p[1] - 1]} ${(+p[0] + 543) % 100}`; };
+
+/* ---------------- server ---------------- */
+function apiFetch(fn, args) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // text/plain = ไม่ติด CORS preflight
+    body: JSON.stringify({ fn: fn, args: args })
+  }).then(r => { if (!r.ok) throw new Error('เซิร์ฟเวอร์ตอบกลับ ' + r.status); return r.json(); })
+    .then(j => { if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data; });
+}
+function call(fn, ...args) {
+  if (IS_GAS) return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args));
+  if (API_URL) return apiFetch(fn, args);
+  return new Promise(res => setTimeout(() => res(mock(fn, ...args)), 500)); // โหมดพรีวิว
+}
+function mock(fn) { // ข้อมูลตัวอย่างสำหรับพรีวิวนอก Apps Script
+  if (fn === 'adminLogin') return { ok: true, token: 'demo' };
+  if (fn === 'adminLogout' || fn === 'deleteRecord') return { ok: true };
+  if (fn === 'getAdminData') {
+    const fn1 = ['ด.ช.ภูผา', 'ด.ญ.พิมพ์ชนก', 'ด.ช.ธนกร', 'ด.ญ.ใบเตย', 'ด.ช.ปัณณวิชญ์', 'ด.ญ.ณัฐธิดา', 'ด.ช.กันต์', 'ด.ญ.มินตรา'];
+    const ln = ['รักษ์ไพร', 'ใจดี', 'ศรีสุข', 'แสงทอง', 'พงษ์ไพร', 'มีสุข'];
+    const days = ['2026-11-23', '2026-11-24', '2026-11-25'], rows = [];
+    for (let i = 0; i < 140; i++) {
+      const g = GRADES[i % 3], s = [6 + Math.round(Math.random() * 4), 5 + Math.round(Math.random() * 5), 4 + Math.round(Math.random() * 6), 4 + Math.round(Math.random() * 6), Math.random() < .7 ? 10 : 7];
+      const t = s.reduce((a, b) => a + b, 0);
+      rows.push({ id: 'X' + i, ts: days[i % 3] + ' 10:' + String(i % 60).padStart(2, '0') + ':00', date: days[i % 3], grade: g, name: fn1[i % 8] + ' ' + ln[i % 6], troop: String(1 + (i % 4)), patrol: String(1 + (i % 6)), s, total: t, badge: t >= 45 ? 'ทอง' : t >= 35 ? 'เงิน' : t >= 25 ? 'ทองแดง' : 'ฝึกหัด', minutes: 30 + Math.round(Math.random() * 20), reflection: 'ได้เรียนรู้เรื่องสามเหลี่ยมไฟ และการทำแนวกันไฟ หมู่ของเราจะช่วยกันปลูกต้นไม้ในโรงเรียน', pledges: 'ไม่ทิ้งขยะในป่าและที่สาธารณะ | ปลูกต้นไม้อย่างน้อยปีละ 1 ต้น | ไม่เผาขยะและใบไม้', device: i % 2 ? 'iOS' : 'Android' });
+    }
+    return { rows, appUrl: 'https://script.google.com/macros/s/XXXX/exec', sheetUrl: '#', serverTime: '2026-11-25 10:30' };
+  }
+}
+
+/* ---------------- auth ---------------- */
+async function login() {
+  const pw = $('#pw').value; if (!pw) return;
+  $('#bLogin').disabled = true; $('#loginErr').textContent = '';
+  try {
+    const r = await call('adminLogin', pw);
+    if (!r.ok) { $('#loginErr').textContent = r.message || 'รหัสผ่านไม่ถูกต้อง'; return; }
+    TOKEN = r.token; try { sessionStorage.setItem('fg_admin', TOKEN); } catch (e) {}
+    await loadData();
+  } catch (e) { $('#loginErr').textContent = 'เชื่อมต่อไม่สำเร็จ: ' + (e.message || e); }
+  finally { $('#bLogin').disabled = false; }
+}
+function logout() {
+  call('adminLogout', TOKEN).catch(() => {});
+  TOKEN = null; try { sessionStorage.removeItem('fg_admin'); } catch (e) {}
+  $('#vDash').classList.add('hidden'); $('#vLogin').classList.remove('hidden');
+  $('#bRefresh').classList.add('hidden'); $('#bLogout').classList.add('hidden'); $('#pw').value = '';
+}
+async function loadData() {
+  loading(true);
+  try {
+    const raw = await call('getAdminData', TOKEN);
+    DATA = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!DATA || !Array.isArray(DATA.rows)) throw new Error('เซิร์ฟเวอร์ไม่ได้ส่งข้อมูลกลับมา (ตรวจว่าใช้ Code.gs เวอร์ชันล่าสุดและกด "เวอร์ชันใหม่" แล้ว)');
+    if (!IS_GAS) DATA.appUrl = new URL('./', location.href).href; // บน GitHub: ลิงก์นักเรียน = หน้า index
+    else if (!DATA.appUrl) DATA.appUrl = location.href.split('?')[0];
+    $('#vLogin').classList.add('hidden'); $('#vDash').classList.remove('hidden');
+    $('#bRefresh').classList.remove('hidden'); $('#bLogout').classList.remove('hidden');
+    $('#stuLink').textContent = DATA.appUrl;
+    $('#upd').textContent = 'อัปเดตล่าสุด ' + DATA.serverTime + ' · ทั้งหมด ' + DATA.rows.length + ' รายการ';
+    buildFilters(); render();
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    if (msg.indexOf('SESSION_EXPIRED') > -1) { logout(); $('#loginErr').textContent = 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่'; }
+    else showError(msg);
+  } finally { loading(false); }
+}
+function showError(msg) {
+  $('#sheet').innerHTML = `<div style="text-align:center"><div style="font-size:44px">⚠️</div>
+    <h3 style="color:var(--bad);margin:6px 0">โหลดข้อมูลไม่สำเร็จ</h3></div>
+    <div class="quote" style="border-left-color:var(--bad);font-size:14px">${esc(msg)}</div>
+    <div style="font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7">
+      • ตรวจว่าวาง Code.gs เวอร์ชันล่าสุด แล้วกด <b>การทำให้ใช้งานได้ › จัดการ › แก้ไข › เวอร์ชันใหม่</b><br>
+      • ในหน้า Apps Script ลองรันฟังก์ชัน <b>testAdmin</b> แล้วดูข้อความที่ "บันทึกการดำเนินการ"</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" id="eClose">ปิด</button><button class="btn" id="eRetry">ลองใหม่</button></div>`;
+  $('#modal').classList.add('show');
+  $('#eClose').onclick = closeModal;
+  $('#eRetry').onclick = () => { closeModal(); loadData(); };
+}
+/* ---------------- filters ---------------- */
+function buildFilters() {
+  const dates = [...new Set(DATA.rows.map(r => r.date))].sort().reverse();
+  const troops = [...new Set(DATA.rows.map(r => r.troop))].sort((a, b) => (+a || 0) - (+b || 0) || a.localeCompare(b));
+  if (F.date && dates.indexOf(F.date) < 0) F.date = '';
+  if (F.troop && troops.indexOf(F.troop) < 0) F.troop = '';
+  $('#fDate').innerHTML = `<option value="">ทุกวัน (${DATA.rows.length})</option>` + dates.map(d => `<option value="${d}">${thDate(d)} (${DATA.rows.filter(r => r.date === d).length})</option>`).join('');
+  $('#fDate').value = F.date;
+  $('#fTroop').innerHTML = '<option value="">ทุกกอง</option>' + troops.map(t => `<option value="${esc(t)}">กอง ${esc(t)}</option>`).join('');
+  $('#fTroop').value = F.troop;
+  $('#fGrade').innerHTML = ['', ...GRADES].map(g => `<button data-g="${g}" class="${F.grade === g ? 'on' : ''}">${g || 'ทั้งหมด'}</button>`).join('');
+}
+function filtered() {
+  const q = F.q.trim().toLowerCase();
+  return DATA.rows.filter(r => (!F.date || r.date === F.date) && (!F.grade || r.grade === F.grade) && (!F.troop || r.troop === F.troop) && (!q || r.name.toLowerCase().includes(q)));
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const rows = filtered();
+  const tot = rows.map(r => r.total);
+  const gold = rows.filter(r => r.badge === 'ทอง').length;
+  $('#stats').innerHTML = `
+    <div class="stat"><div class="e">👥</div><small>ผู้ทำกิจกรรม</small><b>${rows.length}</b><span>คน</span></div>
+    <div class="stat"><div class="e">⭐</div><small>คะแนนเฉลี่ย</small><b>${f1(avg(tot))}</b><span>จาก 50 คะแนน</span></div>
+    <div class="stat"><div class="e">🏆</div><small>คะแนนสูงสุด</small><b>${tot.length ? Math.max(...tot) : 0}</b><span>ต่ำสุด ${tot.length ? Math.min(...tot) : 0}</span></div>
+    <div class="stat"><div class="e">🥇</div><small>เหรียญทอง</small><b>${gold}</b><span>${rows.length ? Math.round(gold / rows.length * 100) : 0}% ของผู้ทำ</span></div>`;
+  ({ ov: rOverview, day: rDay, grade: rGrade, troop: rTroop, list: rList })[TAB](rows);
+}
+
+function mkChart(id, cfg) {
+  if (typeof Chart === 'undefined') return;
+  if (charts[id]) charts[id].destroy();
+  Chart.defaults.font.family = 'Sarabun'; Chart.defaults.color = '#6b7a6e';
+  charts[id] = new Chart($('#' + id), cfg);
+}
+function rOverview(rows) {
+  const byDay = {}; rows.forEach(r => byDay[r.date] = (byDay[r.date] || 0) + 1);
+  const days = Object.keys(byDay).sort();
+  const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+  mkChart('cDay', { type: 'bar', data: { labels: days.map(thDate), datasets: [{ data: days.map(d => byDay[d]), backgroundColor: '#7cb342', borderRadius: 8, maxBarThickness: 42 }] }, options: { ...base, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+  mkChart('cMission', { type: 'bar', data: { labels: MNAMES, datasets: [{ data: [0, 1, 2, 3, 4].map(i => +f1(avg(rows.map(r => r.s[i])))), backgroundColor: ['#2f7d4f', '#26a69a', '#5c6bc0', '#ef8f3a', '#c8b37a'], borderRadius: 8 }] }, options: { ...base, indexAxis: 'y', scales: { x: { min: 0, max: 10 }, y: { grid: { display: false } } } } });
+  mkChart('cBadge', { type: 'doughnut', data: { labels: BADGES, datasets: [{ data: BADGES.map(b => rows.filter(r => r.badge === b).length), backgroundColor: ['#f2b705', '#b0b8c1', '#d08a4e', '#9ccc65'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'right', labels: { usePointStyle: true, font: { family: 'Mitr' } } } } } });
+  mkChart('cGrade', { type: 'bar', data: { labels: GRADES, datasets: [
+    { label: 'จำนวนคน', data: GRADES.map(g => rows.filter(r => r.grade === g).length), backgroundColor: '#c5e1a5', borderRadius: 8, yAxisID: 'y' },
+    { label: 'คะแนนเฉลี่ย', data: GRADES.map(g => +f1(avg(rows.filter(r => r.grade === g).map(r => r.total)))), type: 'line', borderColor: '#1f4d2b', backgroundColor: '#1f4d2b', tension: .35, yAxisID: 'y1', pointRadius: 5 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { usePointStyle: true } } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, y1: { position: 'right', min: 0, max: 50, grid: { display: false } }, x: { grid: { display: false } } } } });
+}
+function meter(v, max) { return `<span class="meter"><i style="width:${Math.min(100, v / max * 100)}%"></i></span>`; }
+function rDay(rows) {
+  const g = {}; rows.forEach(r => (g[r.date] = g[r.date] || []).push(r));
+  const days = Object.keys(g).sort().reverse();
+  if (!days.length) return $('#tDay').innerHTML = emptyHTML();
+  $('#tDay').innerHTML = `<table><thead><tr><th>วันที่</th><th class="n">คน</th>${GRADES.map(x => `<th class="n">${x}</th>`).join('')}<th>เฉลี่ย</th><th class="n">🥇</th></tr></thead><tbody>
+    ${days.map(d => { const a = g[d], av = avg(a.map(r => r.total)); return `<tr class="click" data-d="${d}"><td><b>${thDate(d)}</b></td><td class="n">${a.length}</td>${GRADES.map(x => `<td class="n">${a.filter(r => r.grade === x).length}</td>`).join('')}<td>${meter(av, 50)}${f1(av)}</td><td class="n">${a.filter(r => r.badge === 'ทอง').length}</td></tr>`; }).join('')}
+  </tbody></table>`;
+  $('#tDay').querySelectorAll('tr.click').forEach(tr => tr.onclick = () => { F.date = tr.dataset.d; $('#fDate').value = F.date; setTab('list'); });
+}
+function rGrade(rows) {
+  const cols = { 'ม.1': '#7cb342', 'ม.2': '#26a69a', 'ม.3': '#5c6bc0' };
+  $('#gCards').innerHTML = GRADES.map(g => {
+    const a = rows.filter(r => r.grade === g), av = avg(a.map(r => r.total));
+    const troops = new Set(a.map(r => r.troop)).size;
+    return `<div class="gcard" style="border-top-color:${cols[g]}">
+      <div class="top"><b>${g}</b><span style="color:var(--muted)">${a.length} คน · ${troops} กอง</span></div>
+      <div style="font-family:Mitr;font-size:14px;margin-top:4px">เฉลี่ย <b style="font-size:20px;color:var(--forest2)">${f1(av)}</b> / 50</div>
+      ${MNAMES.map((m, i) => { const v = avg(a.map(r => r.s[i])); return `<div class="mrow"><span>${m}</span>${meter(v, 10)}<b>${f1(v)}</b></div>`; }).join('')}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${BADGES.map(b => `<span class="tag b-${b}">${BICON[b]} ${b} ${a.filter(r => r.badge === b).length}</span>`).join('')}</div>
+      <button class="btn sm ghost" style="width:100%;margin-top:12px" data-g="${g}">ดูรายชื่อ ${g} ›</button>
+    </div>`;
+  }).join('');
+  $('#gCards').querySelectorAll('button[data-g]').forEach(b => b.onclick = () => { F.grade = b.dataset.g; buildFilters(); setTab('list'); });
+}
+function rTroop(rows) {
+  const g = {}; rows.forEach(r => { const k = r.grade + '|' + r.troop; (g[k] = g[k] || []).push(r); });
+  const keys = Object.keys(g).sort((a, b) => { const [ga, ta] = a.split('|'), [gb, tb] = b.split('|'); return ga.localeCompare(gb) || (+ta || 0) - (+tb || 0); });
+  if (!keys.length) return $('#troops').innerHTML = `<div class="card">${emptyHTML()}</div>`;
+  $('#troops').innerHTML = keys.map(k => {
+    const [gr, tr] = k.split('|'), a = g[k], av = avg(a.map(r => r.total));
+    const pg = {}; a.forEach(r => (pg[r.patrol] = pg[r.patrol] || []).push(r));
+    const ps = Object.keys(pg).sort((x, y) => (+x || 0) - (+y || 0));
+    return `<div class="troop">
+      <div class="h"><div class="badge">${gr}<br>${esc(tr)}</div>
+        <div class="t"><b>${gr} กอง ${esc(tr)}</b><small>${a.length} คน · ${ps.length} หมู่ · 🥇 ${a.filter(r => r.badge === 'ทอง').length}</small></div>
+        <div class="avg">${f1(av)}<small>เฉลี่ย/50</small></div><div class="ch">›</div></div>
+      <div class="b"><div class="tw"><table><thead><tr><th>หมู่</th><th class="n">คน</th><th>คะแนนเฉลี่ย</th><th class="n">สูงสุด</th></tr></thead><tbody>
+        ${ps.map(p => { const pa = pg[p], pv = avg(pa.map(r => r.total)); return `<tr><td>หมู่ ${esc(p)}</td><td class="n">${pa.length}</td><td>${meter(pv, 50)}${f1(pv)}</td><td class="n">${Math.max(...pa.map(r => r.total))}</td></tr>`; }).join('')}
+      </tbody></table></div>
+      <button class="btn sm ghost" style="width:100%;margin-top:10px" data-g="${gr}" data-t="${esc(tr)}">ดูรายชื่อกองนี้ ›</button></div>
+    </div>`;
+  }).join('');
+  $('#troops').querySelectorAll('.troop .h').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  $('#troops').querySelectorAll('button[data-t]').forEach(b => b.onclick = () => { F.grade = b.dataset.g; F.troop = b.dataset.t; buildFilters(); setTab('list'); });
+}
+function emptyHTML() { return `<div class="empty"><div>🍃</div>ยังไม่มีข้อมูลตามตัวกรองนี้</div>`; }
+function rList(rows) {
+  const sorted = rows.slice().sort((a, b) => b.ts.localeCompare(a.ts));
+  $('#listInfo').textContent = `พบ ${rows.length} รายการ`;
+  if (!rows.length) return $('#list').innerHTML = `<div class="card mt">${emptyHTML()}</div>`;
+  $('#list').innerHTML = sorted.slice(0, listLimit).map(r => `
+    <div class="li" data-id="${esc(r.id)}">
+      <div class="md" style="background:${BBG[r.badge] || '#eee'}">${BICON[r.badge] || '🌱'}</div>
+      <div class="t"><b>${esc(r.name)}</b><small>${esc(r.grade)} · กอง ${esc(r.troop)} · หมู่ ${esc(r.patrol)} · ${thDate(r.date)} ${esc(r.ts.slice(11, 16))}</small></div>
+      <div class="sc">${r.total}<small>/50</small></div>
+    </div>`).join('') + (sorted.length > listLimit ? `<button class="btn ghost more" id="bMore">แสดงเพิ่ม (${sorted.length - listLimit})</button>` : '');
+  $('#list').querySelectorAll('.li').forEach(el => el.onclick = () => detail(el.dataset.id));
+  const m = $('#bMore'); if (m) m.onclick = () => { listLimit += 60; rList(rows); };
+}
+function detail(id) {
+  const r = DATA.rows.find(x => x.id === id); if (!r) return;
+  $('#sheet').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="md" style="width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:${BBG[r.badge]}">${BICON[r.badge]}</div>
+      <div style="flex:1;min-width:0"><h3 style="color:var(--forest2)">${esc(r.name)}</h3><span class="tag b-${esc(r.badge)}">ผู้พิทักษ์ป่าระดับ${esc(r.badge)}</span></div>
+      <div style="font-family:Mitr;font-size:30px;font-weight:600;color:var(--forest2)">${r.total}<small style="font-size:13px;color:var(--muted)">/50</small></div>
+    </div>
+    <div class="kv">
+      <span>ระดับชั้น</span><b>${esc(r.grade)} · กอง ${esc(r.troop)} · หมู่ ${esc(r.patrol)}</b>
+      <span>เวลาส่ง</span><b>${esc(r.ts)}</b>
+      <span>ใช้เวลา</span><b>${r.minutes} นาที · ${esc(r.device)}</b>
+      <span>รหัส</span><b>${esc(r.id)}</b>
+    </div>
+    <div style="margin-top:12px">${MNAMES.map((m, i) => `<div class="mrow"><span>${m}</span>${meter(r.s[i], 10)}<b>${r.s[i]}</b></div>`).join('')}</div>
+    <div style="margin-top:14px;font-family:Mitr;font-size:14px;color:var(--forest2)">📝 สิ่งที่ได้เรียนรู้</div>
+    <div class="quote">${esc(r.reflection) || '-'}</div>
+    <div style="margin-top:12px;font-family:Mitr;font-size:14px;color:var(--forest2)">✋ คำมั่นสัญญา</div>
+    <div class="quote">${esc(r.pledges).split(' | ').join('\n') || '-'}</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn danger" id="bDel">🗑 ลบรายการ</button><button class="btn ghost" id="bClose">ปิด</button></div>`;
+  $('#modal').classList.add('show');
+  $('#bClose').onclick = closeModal;
+  $('#bDel').onclick = async () => {
+    if ($('#bDel').dataset.c !== '1') { $('#bDel').dataset.c = '1'; $('#bDel').textContent = 'แตะอีกครั้งเพื่อยืนยันลบ'; return; }
+    loading(true);
+    try { const res = await call('deleteRecord', TOKEN, r.id); if (res.ok) { DATA.rows = DATA.rows.filter(x => x.id !== r.id); closeModal(); buildFilters(); render(); toast('ลบรายการแล้ว'); } else toast('ไม่พบรายการ'); }
+    catch (e) { toast('ลบไม่สำเร็จ'); } finally { loading(false); }
+  };
+}
+function closeModal() { $('#modal').classList.remove('show'); }
+
+function setTab(t) {
+  TAB = t; listLimit = 60;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ['ov', 'day', 'grade', 'troop', 'list'].forEach(x => $('#p-' + x).classList.toggle('hidden', x !== t));
+  render();
+  $('#tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exportCSV() {
+  const rows = filtered().slice().sort((a, b) => a.ts.localeCompare(b.ts));
+  const head = ['รหัส', 'เวลาส่ง', 'วันที่', 'ระดับชั้น', 'ชื่อ-สกุล', 'กอง', 'หมู่', ...MNAMES, 'รวม', 'เหรียญ', 'เวลา(นาที)', 'สิ่งที่ได้เรียนรู้', 'คำมั่นสัญญา'];
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const csv = [head, ...rows.map(r => [r.id, r.ts, r.date, r.grade, r.name, r.troop, r.patrol, ...r.s, r.total, r.badge, r.minutes, r.reflection, r.pledges])].map(l => l.map(q).join(',')).join('\r\n');
+  const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `ผู้พิทักษ์ป่า_${F.date || 'ทั้งหมด'}${F.grade ? '_' + F.grade : ''}${F.troop ? '_กอง' + F.troop : ''}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('ดาวน์โหลด CSV แล้ว');
+}
+function copyLink() {
+  const t = DATA.appUrl;
+  const ok = () => toast('✅ คัดลอกลิงก์แล้ว ส่งให้นักเรียนได้เลย');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(fallback); else fallback();
+  function fallback() { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch (e) { toast('คัดลอกไม่ได้ กดค้างที่ลิงก์เพื่อคัดลอก'); } ta.remove(); }
+}
+
+/* ---------------- events ---------------- */
+$('#bLogin').onclick = login;
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('#bLogout').onclick = logout;
+$('#bRefresh').onclick = loadData;
+$('#bCopy').onclick = copyLink;
+$('#bCsv').onclick = exportCSV;
+$('#bSheet').onclick = () => DATA && window.open(DATA.sheetUrl, '_blank');
+$('#fDate').onchange = e => { F.date = e.target.value; render(); };
+$('#fTroop').onchange = e => { F.troop = e.target.value; render(); };
+$('#fSearch').oninput = e => { F.q = e.target.value; listLimit = 60; render(); };
+$('#fGrade').onclick = e => { const b = e.target.closest('button'); if (!b) return; F.grade = b.dataset.g; [...$('#fGrade').children].forEach(x => x.classList.toggle('on', x === b)); render(); };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); };
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+
+if (TOKEN) loadData();
+</script>
+</body>
+</html>
